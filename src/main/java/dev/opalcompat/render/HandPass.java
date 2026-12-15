@@ -18,10 +18,7 @@ import net.minecraft.world.level.GameType;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
-/**
- * Two hand submissions around the deferred stage. Follows Iris 1.21.1 ({@code pipeline/HandRenderer}):
- * when it runs, what it draws in which of the two, how the pose is built. LGPL-3.0, see NOTICE.
- */
+
 public final class HandPass {
 	private static boolean active;
 	private static boolean solid;
@@ -43,11 +40,7 @@ public final class HandPass {
 		return active && solid == translucent;
 	}
 
-	/**
-	 * The projection the hand is drawn under. Iris scales clip z by 0.125 in GL's -1..1 range, the range the
-	 * game's matrices are in here, which puts the hand's window depth into 0.4375..0.5625, and packs test for
-	 * that range ({@code depth < 0.56}).
-	 */
+
 	private static Matrix4f handProjection(GameRenderer game, GameRendererAccessor access, Camera camera, float tick) {
 		Matrix4f m = new Matrix4f(game.getProjectionMatrix(access.opalcompat$getFov(camera, tick, false)));
 		m.m02(0.125F * m.m02());

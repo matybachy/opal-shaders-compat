@@ -1,7 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/CustomUniforms.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
-// OpalCompat: unnamed variables (_) renamed to unusedN, Java 21 has no unnamed variables.
+
+
+
 package dev.vitrail.uniform.expr;
 
 import dev.vitrail.uniform.expr.kroppeb.stareval.element.ExpressionElement;
@@ -36,43 +35,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The uniforms a pack declares for itself, resolved once at load and evaluated once a frame.
- * <p>
- * A {@code variable.} is written as an intermediate and a {@code uniform.} as a value the shader
- * reads. They share one namespace, they may refer to each other in any order, and they may read
- * any value the engine catalogue answers. That is the whole feature, and it is why it is written
- * as a graph rather than as a list: BSL's {@code shadowFade} is four other declarations deep, and
- * evaluating those out of order gives a plausible number rather than an error.
- * <p>
- * <strong>The two keywords decide nothing at the point a program is written, and that is the
- * reference's behaviour rather than a shortcut.</strong> Iris records the keyword on its
- * {@code Builder.Variable} and reads it in exactly one place, a list it builds and drops on the
- * spot ({@code uniforms/custom/CustomUniforms.java:64-67}); what actually reaches a program is
- * {@code assignTo} ({@code :189-202}), which walks every declaration that resolved and takes a
- * location for each one the program declares. So a pack may write {@code variable.} and still read
- * the value as a uniform, and one pack of the corpus does: E-LITE declares
- * {@code variable.float.hour_world} in its {@code shaders.properties} and declares
- * {@code uniform float hour_world} in {@code shaders/lib/oscilator_utils.glsl:9}.
- * <p>
- * Three rules decide what happens when a pack gets it wrong, and all three exist so that a
- * mistake stays named instead of turning into a permanently wrong image:
- * <ul>
- *     <li>a declaration that does not parse, or that reads a name nothing answers, is dropped and
- *     named. It is never evaluated as zero;</li>
- *     <li>everything that depended on it is dropped and named with it, rather than reading zero
- *     from the middle of the graph;</li>
- *     <li>a declaration that shadows a name the engine already answers is refused, so that a pack
- *     cannot quietly redefine what the engine means by {@code cameraPosition}.</li>
- * </ul>
- * <p>
- * The graph walk is adapted from {@code net.irisshaders.iris.uniforms.custom.CustomUniforms}, see
- * NOTICE. One deliberate difference: a cycle drops the uniforms it runs through and names them,
- * where Iris throws. A pack that writes a cycle in one line should lose that line, not the frame.
- */
+
 public final class CustomUniforms implements FunctionContext, FrameClock {
 
-	/** The six types a declaration may take. {@code mat4} is refused, as it is by OptiFine. */
+
 	private static final Map<String, Type> TYPES = Map.of(
 			"bool", Type.Boolean,
 			"float", Type.Float,
@@ -85,17 +51,13 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 	private final Map<String, Derived> declared = new LinkedHashMap<>();
 	private final Map<Node, List<Node>> dependsOn = new LinkedHashMap<>();
 
-	/**
-	 * The names the pack wrote as {@code uniform.} rather than as {@code variable.}. It decides
-	 * nothing about what a program may read, for the reason at the top of this class; what it still
-	 * decides is which declarations {@link #prune} walks out from.
-	 */
+
 	private final Set<String> exposedNames = new LinkedHashSet<>();
 
 	private final List<Node> order = new ArrayList<>();
 	private final Set<Node> live = new LinkedHashSet<>();
 
-	/** What was lost while a frame was being evaluated, waiting for somebody able to log it. */
+
 	private final List<String> problems = new ArrayList<>();
 
 	private WorldState world;
@@ -108,18 +70,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return new BuilderImpl();
 	}
 
-	/**
-	 * Brings every value up to date, in dependency order. Called once a frame, after the engine
-	 * catalogue is current and before any program writes its block, and never once per program: a
-	 * {@code smooth()} advances every time it is read, so reading it twice in one frame would make
-	 * it fade at twice the speed on a pack that happens to use it in two passes.
-	 * <p>
-	 * An expression that throws while it is evaluated stops being evaluated, and so does everything
-	 * that reads it; both are named, and both hold whatever they last stood at. That is a worse
-	 * answer than a value and a much better one than the alternative, which is what happens today:
-	 * the throw leaves here, reaches the draw call and switches the pack off for the rest of the
-	 * session over one expression that only fails on one frame.
-	 */
+
 	public void update(WorldState world, float dt) {
 		this.world = world;
 		this.deltaSeconds = dt;
@@ -144,10 +95,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		}
 	}
 
-	/**
-	 * One line per declaration lost since the last call, and nothing on any other frame. Drained
-	 * rather than read, because the caller logs it and a line said twice is a line nobody reads.
-	 */
+
 	public List<String> drainProblems() {
 		if (this.problems.isEmpty()) {
 			return List.of();
@@ -159,7 +107,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return drained;
 	}
 
-	/** Takes the named nodes out of the walk, and everything that reads them with them. */
+
 	private void drop(List<Node> failed) {
 		Set<Node> dead = new LinkedHashSet<>(failed);
 
@@ -192,7 +140,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return this.deltaSeconds;
 	}
 
-	/** Null when the pack declares no such name, or when the declaration was dropped on the way. */
+
 	public UniformSource source(String name) {
 		Derived node = this.declared.get(name);
 		if (node == null || !this.live.contains(node)) {
@@ -202,20 +150,14 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return (unused1, out) -> node.writeInto(out);
 	}
 
-	/**
-	 * The block shape the value takes. The engine catalogue does not know these names until they
-	 * are layered onto it, so it is answered here.
-	 */
+
 	public UniformShape shape(String name) {
 		Derived node = this.declared.get(name);
 
 		return node == null ? null : Type.convert(node.type);
 	}
 
-	/**
-	 * The names a program can read, which is every declaration that survived resolution and is
-	 * still reached, in declaration order. Both keywords, for the reason at the top of this class.
-	 */
+
 	public Set<String> exposed() {
 		Set<String> names = new LinkedHashSet<>();
 		for (String name : this.declared.keySet()) {
@@ -227,7 +169,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return Collections.unmodifiableSet(names);
 	}
 
-	/** The engine's table with the pack's own names on top of it, which is what a program reads. */
+
 	public UniformCatalog layerOn(UniformCatalog engine) {
 		UniformCatalog.Builder builder = UniformCatalog.builder(engine);
 		for (String name : exposed()) {
@@ -257,24 +199,14 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 
 	public interface Builder {
 
-		/**
-		 * Takes one declaration as the properties file wrote it.
-		 *
-		 * @param exposed true for a {@code uniform.} line, false for a {@code variable.} one. It
-		 *                does not decide what a program may read, which is set out at the top of
-		 *                this class; it decides which declarations the graph is walked out from
-		 */
+
 		Builder declare(String name, String type, String expression, boolean exposed);
 
-		/**
-		 * Resolves what was declared into a graph, in the order the values depend on each other.
-		 *
-		 * @param problems receives one line per declaration dropped, naming it and saying why
-		 */
+
 		CustomUniforms build(UniformCatalog engine, List<String> problems);
 	}
 
-	/** One declaration as the properties file wrote it, parsed but not yet resolved. */
+
 	private record Declaration(String name, Type type, ExpressionElement tree, boolean exposed) {
 	}
 
@@ -286,8 +218,8 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		@Override
 		public Builder declare(String name, String type, String expression, boolean exposed) {
 			if (this.declarations.containsKey(name)) {
-				// The first one wins, as it does in Iris. Two live declarations of one name mean
-				// the conditionals around them were not read, which is a bug upstream of here.
+
+
 				this.refused.add(name + ": declared more than once, the later one is ignored");
 				return this;
 			}
@@ -349,14 +281,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		prune();
 	}
 
-	/**
-	 * What the resolver is told a name means. The engine is asked first, so that a declaration
-	 * cannot change what a name means for the declarations around it either.
-	 * <p>
-	 * Asking is what creates the input, and that is the point: only the engine values a pack
-	 * actually mentions are read every frame, a few dozen rather than the two hundred odd the
-	 * catalogue holds.
-	 */
+
 	private Type typeOf(UniformCatalog engine, Map<String, Declaration> declarations, String name) {
 		Input input = this.engineInputs.get(name);
 		if (input != null) {
@@ -378,11 +303,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return declaration == null ? null : declaration.type();
 	}
 
-	/**
-	 * Orders the graph and drops what cannot be evaluated. A node whose dependency is missing is
-	 * broken, so is everything that reaches it, and so is anything left standing in a cycle. All
-	 * three are named rather than left to read zero.
-	 */
+
 	private void sort(List<String> problems) {
 		Map<Node, List<Node>> requiredBy = new LinkedHashMap<>();
 		Map<Node, Integer> remaining = new LinkedHashMap<>();
@@ -447,29 +368,13 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 			problems.add(node.name + ": dropped, it or something it reads could not be resolved");
 		}
 
-		// Anything the walk never freed is in a cycle, or hangs off one.
+
 		for (Node node : remaining.keySet()) {
 			problems.add(node.name + ": dropped, it takes part in a circular reference");
 		}
 	}
 
-	/**
-	 * Keeps only what a {@code uniform.} declaration reaches. A pack that leaves a {@code variable.}
-	 * behind after an edit should not pay for it every frame, and neither should one whose engine
-	 * inputs are all read by declarations that were dropped.
-	 * <p>
-	 * <strong>This is the one place the keyword still decides anything, and it leaves a
-	 * divergence.</strong> Iris keeps every declaration that resolved and drops one only in
-	 * {@code optimise} ({@code uniforms/custom/CustomUniforms.java:241}), which counts the passes
-	 * that have already claimed a location ({@code pipeline/IrisRenderingPipeline.java:477}) and so
-	 * keeps whatever one of them asked for, whichever keyword wrote it. Nothing here can do the same:
-	 * this table is built once, before a single program has been read, so it cannot tell a leftover
-	 * declaration from one a program is about to name, and keeping every one means evaluating every
-	 * one on every frame. What it costs is measured over the corpus rather than guessed: exactly one
-	 * name is written as {@code variable.} and declared as a uniform by the pack's own GLSL, E-LITE's
-	 * {@code hour_world}, and its {@code day_moment} reads it, so the walk reaches it and no pack of
-	 * the corpus loses a value here.
-	 */
+
 	private void prune() {
 		Deque<Node> pending = new ArrayDeque<>();
 		for (String name : this.exposedNames) {
@@ -495,13 +400,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		return message == null || message.isBlank() ? e.getClass().getSimpleName() : message;
 	}
 
-	/**
-	 * One value in the graph, holding what it last evaluated to.
-	 * <p>
-	 * The value is held here rather than re-read from the evaluator on demand because the vector
-	 * functions hand back a buffer they own and overwrite on their next call. Anything that has to
-	 * outlive one call has to be copied out of it.
-	 */
+
 	private abstract static class Node implements VariableExpression {
 
 		final String name;
@@ -518,11 +417,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 			this.object = carrier(type);
 		}
 
-		// The same identity ladder as Type.convert, and safe for the same narrow reason: both kinds
-		// of node are built from a fixed set of constants. A Derived takes its type from TYPES
-		// above, which names six and no ivec or matrix among them; an Input takes Type.of(shape),
-		// and that is what makes the last five branches here reachable at all. A type equal but not
-		// identical would fall through to null and the uniform would carry nothing, silently.
+
 		@SuppressWarnings("ReferenceEquality")
 		private static Object carrier(Type type) {
 			if (type == VectorType.VEC2) return new Vector2f();
@@ -583,7 +478,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		}
 	}
 
-	/** A value the engine answers, read out of the catalogue into the graph once a frame. */
+
 	private final class Input extends Node {
 
 		private final UniformSource source;
@@ -623,7 +518,7 @@ public final class CustomUniforms implements FunctionContext, FrameClock {
 		}
 	}
 
-	/** A value the pack computes, evaluated in dependency order. */
+
 	private final class Derived extends Node {
 
 		private final Expression expression;

@@ -11,11 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * Which sections are urgent is VulkanMod Reforged's own call, made while the section is still marked dirty: changed by the
- * player, or near the camera. It goes with the task that is made for the section: {@link ChunkFlow}. While hundreds of sections
- * wait, as after joining a world, more of them are scheduled a frame than VulkanMod Reforged's budget allows: {@link ChunkFlow#rebuilds}.
- */
+
 @Mixin(value = SectionGraph.class, remap = false)
 public abstract class SectionGraphUrgencyMixin {
 

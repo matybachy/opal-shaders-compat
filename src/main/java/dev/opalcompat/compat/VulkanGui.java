@@ -17,11 +17,7 @@ import net.vulkanmod.config.gui.VOptionScreen;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * One way to every setting: VulkanMod Reforged's video settings, the screen Options leads to anyway, take the mods' pages in
- * their own registry. {@code ShaderPages} adds the pack page there; Vectors goes here. The buttons Opal and Vectors put on top
- * of the Options screen have nothing left to add. Vectors' own screen, still on its key, gets the way back.
- */
+
 public final class VulkanGui {
 
 	private VulkanGui() {

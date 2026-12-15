@@ -1,5 +1,5 @@
 #version 430
-// Stands alone before the world: paints markImage green over the whole screen, tile by tile.
+
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(rgba8) uniform image2D markImage;
 void main() {

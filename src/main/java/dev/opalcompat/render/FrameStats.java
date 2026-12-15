@@ -9,12 +9,7 @@ import java.lang.management.ThreadMXBean;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-/**
- * How the frames went, said in the log every ten seconds while a pack draws: how many, how long, the slowest second
- * as a frame counter would show it, how much of the time the render thread had a processor, and what the pack's mesh
- * draws cost. The numbers a report of low frame rates has to start from, since the game is not run here; where the
- * time goes is {@link RenderSampler}'s. Render thread only.
- */
+
 final class FrameStats {
 
 	private static final long EVERY_NANOS = TimeUnit.SECONDS.toNanos(10);
@@ -46,17 +41,17 @@ final class FrameStats {
 		meshNanos += nanos;
 	}
 
-	/** A draw left out because its program or pipeline is still being built. */
+
 	static void waiting() {
 		waiting++;
 	}
 
-	/** A pack drew a level in the frame being recorded. */
+
 	static void level() {
 		levelDrawn = true;
 	}
 
-	/** After each frame VulkanMod finishes. Frames of menus and of the game without a pack are not counted. */
+
 	static void frame() {
 		if (!levelDrawn) {
 			idle();
@@ -101,7 +96,7 @@ final class FrameStats {
 		slowestSecond = Double.MAX_VALUE;
 	}
 
-	/** No pack, or no level: the next line starts afresh. */
+
 	private static void idle() {
 		frameStarted = 0L;
 		since = System.nanoTime();

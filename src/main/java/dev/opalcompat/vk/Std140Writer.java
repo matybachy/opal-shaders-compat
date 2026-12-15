@@ -7,7 +7,7 @@ import org.joml.Matrix4fc;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-/** Writes Vitrail's uniform block walk into a std140 buffer. */
+
 public final class Std140Writer implements UniformSink {
 
 	private ByteBuffer out;
@@ -87,7 +87,7 @@ public final class Std140Writer implements UniformSink {
 
 	@Override
 	public UniformSink putMat3(Matrix3fc m) {
-		// Three columns, each padded to a vec4.
+
 		putVec4(m.m00(), m.m01(), m.m02(), 0.0F);
 		putVec4(m.m10(), m.m11(), m.m12(), 0.0F);
 		putVec4(m.m20(), m.m21(), m.m22(), 0.0F);

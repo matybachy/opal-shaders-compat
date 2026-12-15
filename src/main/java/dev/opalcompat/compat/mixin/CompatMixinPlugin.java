@@ -11,24 +11,20 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Each mixin applies where what it is for is in the game: {@code OpalOnVulkan} and {@code VectorsOnVulkan} on VulkanMod
- * Reforged, the rest of {@code Opal} and {@code Flywheel} with Opal as the renderer, on OpenGL. {@code EveryCompat},
- * {@code DhChunky} and {@code Create} on either.
- */
+
 public final class CompatMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public void onLoad(String mixinPackage) {
 		if (!Mods.VULKAN) return;
-		// Vectors' terrain mixins draw through OpenGL buffers that VulkanMod does not use. All plugins load before the first asks.
+
 		System.setProperty("vectors.disable1211Terrain", "true");
 		if (Mods.OPAL) {
-			// Opal's mark of a shader startup that did not finish. Here it starts none, so a mark left from OpenGL says nothing.
+
 			try {
 				Files.deleteIfExists(FMLPaths.CONFIGDIR.get().resolve("opal-startup-failed.properties"));
 			} catch (IOException e) {
-				// It then turns its own shaders off once, which here changes nothing.
+
 			}
 		}
 	}

@@ -4,13 +4,7 @@ import dev.opalcompat.OpalCompat;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforgespi.language.IModInfo;
 
-/**
- * Whether the bridge to Distant Horizons stands, and what the renderer asks of it. Loads no class of that mod:
- * everything that does is behind {@link #ACTIVE}, in {@link VkDhBridge} and its neighbours.
- * <p>
- * Off with {@code -Dopalcompat.dh=false}, and off for any version but the one the bridge is built against: it
- * stands in for internal classes of the mod ({@code core.wrapperInterfaces.render}), and those move.
- */
+
 public final class DhSupport {
 
 	private static final String MOD_ID = "distanthorizons";
@@ -37,22 +31,22 @@ public final class DhSupport {
 		return false;
 	}
 
-	/** At the head of a level: the far water waits for the deferred stage while a pack draws. */
+
 	public static void frame(boolean packRunning) {
 		if (ACTIVE) VkDhBridge.frame(packRunning);
 	}
 
-	/** The far terrain's half from the light, while the shadow stage stands open. */
+
 	public static void shadow(boolean water) {
 		if (ACTIVE) VkDhBridge.shadow(water);
 	}
 
-	/** The far water, ahead of the world's: the one fades out onto the other. */
+
 	public static void waterBeforeWorld() {
 		if (ACTIVE) VkDhBridge.waterBeforeWorld();
 	}
 
-	/** What the frame just past really drew with: {near, far, blocks}, or null where it drew nothing. */
+
 	public static float[] planes() {
 		return ACTIVE ? VkDhBridge.planes() : null;
 	}

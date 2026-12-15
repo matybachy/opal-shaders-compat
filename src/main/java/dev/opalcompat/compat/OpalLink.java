@@ -16,7 +16,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Opal on VulkanMod Reforged: its screens and keys stay, and what they ask for is drawn on the Vulkan side, whichever screen it was chosen on. */
+
 public final class OpalLink {
 
 	private static String seen;
@@ -26,7 +26,7 @@ public final class OpalLink {
 	private OpalLink() {
 	}
 
-	/** What the Vulkan side has stands; Opal's choice counts when there is none, as in an instance set up with Opal alone. */
+
 	static void start() {
 		OpalConfig opal = OpalClient.config;
 		String wanted = opal.enabled ? opal.pack : "";
@@ -37,11 +37,11 @@ public final class OpalLink {
 		tellOpal(seen);
 		settingsTime = settingsTime(seen);
 		started = true;
-		// Opal's screens stay behind Opal's own key. What VulkanMod Reforged's Shaders page opens are this mod's, which search.
+
 		NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tick());
 	}
 
-	/** Called on Opal's request to load; see {@code OpalOnVulkanMixin}. */
+
 	public static void opalChanged() {
 		if (!started) return;
 		OpalConfig opal = OpalClient.config;
@@ -52,7 +52,7 @@ public final class OpalLink {
 			settingsTime = settingsTime(wanted);
 			PackRenderer.reload();
 		} else {
-			// Opal's settings screen saves and asks to load; so does every resource reload, which changes nothing for a pack.
+
 			long time = settingsTime(wanted);
 			if (time != settingsTime) {
 				settingsTime = time;

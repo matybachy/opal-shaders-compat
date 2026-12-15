@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Map;
 
-/** Ponder's {@code SpriteShifter.get} caches its entries in a static {@code HashMap}, filled from mod constructors: {@link CreateSprites}. */
+
 @Pseudo
 @Mixin(targets = "net.createmod.catnip.render.SpriteShifter", remap = false)
 public abstract class CreateSpriteShifterMixin {

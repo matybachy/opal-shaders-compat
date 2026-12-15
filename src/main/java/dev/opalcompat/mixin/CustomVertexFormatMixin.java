@@ -11,10 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Extends VulkanMod Reforged's compressed terrain format in place, before anything reads it, so every
- * identity check and stride in VulkanMod follows. See {@link TerrainFormat}.
- */
+
 @Mixin(value = CustomVertexFormat.class, remap = false)
 public abstract class CustomVertexFormatMixin {
 

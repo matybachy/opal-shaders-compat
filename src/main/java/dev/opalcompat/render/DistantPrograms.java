@@ -18,11 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * The pack's programs for Distant Horizons' terrain: {@code dh_terrain}, {@code dh_water} and {@code dh_shadow}
- * for both halves from the light. Follows Vitrail's {@code render/DistantDraw} and Iris's {@code compat/dh}.
- * A pack with none of them leaves the far terrain undrawn, as there is nothing else here to draw it with.
- */
+
 final class DistantPrograms implements AutoCloseable {
 
 	enum Half {
@@ -48,7 +44,7 @@ final class DistantPrograms implements AutoCloseable {
 		}
 	}
 
-	/** @param pass the targets it writes; for the light's halves the shadow colours are asked for separately */
+
 	record Program(PackProgram.Loaded loaded, PackPipeline pipeline, UniformBlock block, ChainPlan.Pass pass) {
 	}
 
@@ -82,7 +78,7 @@ final class DistantPrograms implements AutoCloseable {
 
 	private void add(Half half, PackProgram.Loaded read, PackProgram.Chain chain, PackValues values, SpirvCompiler compiler) {
 		String served = read.path().substring(read.path().lastIndexOf('/') + 1);
-		// The water half of the picture alone comes after the deferred stage; the light's stand before all of it.
+
 		boolean afterDeferred = half.water && !half.light;
 		TargetSchedule schedule = chain.targets().schedule();
 		Optional<TargetSchedule.Bound> step = half.light ? Optional.empty()

@@ -25,8 +25,7 @@ public abstract class VulkanImageMixin {
 	@Final
 	public int formatSize;
 
-	// An upload is handed the whole image and reads a rectangle of it; only the rows of the rectangle are copied
-	// to the staging buffer, and the device is told to begin at the first of them: TextureRows.
+
 	@WrapMethod(method = "uploadSubTextureAsync")
 	private void opalcompat$onlyTheRowsRead(int mipLevel, int width, int height, int xOffset, int yOffset, int skipRows,
 			int skipPixels, int rowLength, ByteBuffer image, Operation<Void> original) {
@@ -38,9 +37,7 @@ public abstract class VulkanImageMixin {
 		}
 	}
 
-	// VulkanMod has no case for GENERAL and throws, and its read barrier only covers the fragment stage,
-	// while packs sample in vertex stages as well. Its own images go through here too, which costs a wider
-	// barrier and nothing else: the layout it tracks stays true (ImageLayouts sets it).
+
 	@Inject(method = "transitionImageLayout(Lorg/lwjgl/system/MemoryStack;Lorg/lwjgl/vulkan/VkCommandBuffer;Lnet/vulkanmod/vulkan/texture/VulkanImage;I)V",
 			at = @At("HEAD"), cancellable = true)
 	private static void opalcompat$storageLayout(MemoryStack stack, VkCommandBuffer cmd, VulkanImage image,

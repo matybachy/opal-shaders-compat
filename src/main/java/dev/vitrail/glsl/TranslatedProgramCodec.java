@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/glsl/TranslatedProgramCodec.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.glsl;
 
 import dev.vitrail.pack.model.ProgramStage;
@@ -17,26 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * A translated program written down and read back, byte for byte the same object either way.
- * <p>
- * It exists so that {@link TranslationCache} can keep a translation between two loads. Everything a
- * {@link ProgramTranslator.TranslatedProgram} carries is written: the text of each stage, the notes
- * the translation took on the way, the uniform block in the order that IS its layout, the samplers
- * in the order they bind, the names the stages sample, and the names the translator synthesised.
- * Leaving one of them out would not fail: it would hand back a program that draws with a block laid
- * out differently from the one the engine fills, which is a wrong picture and not a crash.
- * <p>
- * <strong>Every string is written behind its length in bytes</strong> rather than through
- * {@code writeUTF}, whose count is a short: a translated composite runs to tens of thousands of
- * characters, and every one of them would be refused at the write.
- * <p>
- * Nothing here validates. A file that does not read back is caught by the digest the cache checks
- * before this is ever called, and anything this throws is a miss.
- */
+
 final class TranslatedProgramCodec {
 
-	/** Bumped by hand when the layout changes. It is part of the key, so old blobs go unread. */
+
 	static final String FORMAT = "vitrail-translation-6";
 
 	private TranslatedProgramCodec() {
@@ -68,13 +52,7 @@ final class TranslatedProgramCodec {
 		return bytes.toByteArray();
 	}
 
-	/**
-	 * The program a blob describes.
-	 * <p>
-	 * The vertex inputs are read back and checked against the ones the caller asked for rather than
-	 * trusted: they are in the key, so a disagreement means the key and the blob have come apart,
-	 * and a program built for another format declares other attribute names.
-	 */
+
 	static ProgramTranslator.TranslatedProgram read(byte[] raw, int length, VertexInputs inputs)
 			throws IOException {
 		try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(raw, 0, length))) {
@@ -100,8 +78,8 @@ final class TranslatedProgramCodec {
 			return new ProgramTranslator.TranslatedProgram(Map.copyOf(stages), uniforms, samplers,
 					sampled, Map.copyOf(synthesized), inputs);
 		} catch (IllegalArgumentException | NullPointerException e) {
-			// A stage name no enum has, or a null where the format promised a string. Both are a
-			// damaged blob and neither is worth its own catch upstream.
+
+
 			throw new IOException(e);
 		}
 	}
@@ -236,13 +214,7 @@ final class TranslatedProgramCodec {
 		out.write(raw);
 	}
 
-	/**
-	 * A string, bounded by what is left in the blob before the array is asked for.
-	 * <p>
-	 * {@code readFully} would refuse a length past the end anyway, but only after the array has
-	 * been allocated, and a damaged word read as two gigabytes takes the process down before it can
-	 * be refused. The stream is over a byte array, so what is left is exact and free to ask for.
-	 */
+
 	private static String text(DataInputStream in) throws IOException {
 		int length = in.readInt();
 		if (length < 0 || length > in.available()) {

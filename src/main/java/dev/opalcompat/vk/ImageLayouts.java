@@ -7,7 +7,7 @@ import org.lwjgl.vulkan.VkImageMemoryBarrier;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/** Layout transitions for pack images shared by graphics, transfers and compute. */
+
 public final class ImageLayouts {
 
 	private ImageLayouts() {
@@ -15,7 +15,7 @@ public final class ImageLayouts {
 
 	public static void transition(MemoryStack stack, VkCommandBuffer cmd, VulkanImage image, int layout) {
 		int old = image.getCurrentLayout();
-		// GENERAL -> GENERAL still needs a dependency for consecutive imageStore dispatches.
+
 		if (old == layout && layout != VK_IMAGE_LAYOUT_GENERAL) return;
 		VkImageMemoryBarrier.Buffer barrier = VkImageMemoryBarrier.calloc(1, stack).sType$Default()
 				.oldLayout(old).newLayout(layout).image(image.getId())

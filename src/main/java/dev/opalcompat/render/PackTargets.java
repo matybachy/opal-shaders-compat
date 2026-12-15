@@ -14,13 +14,7 @@ import java.util.TreeMap;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * The pack's colour targets (colortex0..N), allocated as VulkanMod Reforged images. A target the
- * schedule doubles gets a second image for the other half of its ping-pong.
- * <p>
- * Row 0 of every target is the bottom of the picture, as in OpenGL: the pack's passes draw without a
- * viewport flip so that a texture coordinate reads back the row it was written to.
- */
+
 final class PackTargets implements AutoCloseable {
 
 	record Target(int index, TargetFormat format, int vkFormat, TargetSize size, VulkanImage main, VulkanImage alt) {

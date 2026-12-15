@@ -1,37 +1,13 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/model/TargetFormat.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.model;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * The colour formats a target can be given, and what each name a pack may write becomes.
- * <p>
- * The constants are exactly the ones a device is trusted with, and their names are exactly the
- * names of {@code com.mojang.blaze3d.GpuFormat}. That is on purpose twice over: it makes the
- * translation to a real format mechanical, with nothing left to decide on the far side, and it
- * makes what this class prints comparable line for line with what the engine logs in game.
- * <p>
- * Three component formats are deliberately absent from the constants even though the game names
- * them. They exist in the enum and are all but never usable as a colour attachment on desktop
- * hardware, so they are promoted to their four component variant here, once, in a table nobody
- * can go round. Twenty six directives across five packs land on that path, so it is not an edge
- * case; a target the driver refuses to attach fails with nothing to read in the log.
- * <p>
- * The promotion has a consequence a pack cannot see and this class records: sampling a three
- * component texture in GL always yields {@code a = 1.0}, while a promoted one yields whatever
- * the clear put there. {@link Resolution#alphaAdded()} is what lets the clear be corrected.
- * <p>
- * The table is transcribed from Iris's {@code InternalTextureFormat}, which is copyright the
- * Iris contributors and licensed under the GNU LGPL version 3, the same licence as this project.
- * Read on 1 August 2026. The promotion and the replacements are ours; Iris hands the name to GL
- * and lets the driver sort it out, which is not an option here.
- *
- * @see <a href="https://github.com/IrisShaders/Iris">Iris, LGPL-3.0</a>
- */
+
 public enum TargetFormat {
 
 	R8_UNORM(1, 1, false),
@@ -74,7 +50,7 @@ public enum TargetFormat {
 	RGB10A2_UINT(4, 4, true),
 	RG11B10_FLOAT(3, 4, false);
 
-	/** What the pack gets when it writes nothing, and what an unreadable name falls back to. */
+
 	private static final TargetFormat FALLBACK = RGBA8_UNORM;
 
 	private static final String DEFAULT_NAME = "RGBA";
@@ -93,33 +69,27 @@ public enum TargetFormat {
 
 	public enum Reason { EXACT, PROMOTED, REPLACED, UNKNOWN }
 
-	/**
-	 * What a declared format was resolved to, and what made the difference.
-	 *
-	 * @param declared    the name the pack wrote, as written
-	 * @param alphaAdded  the declared format had no alpha channel and the allocated one does, so
-	 *                    a GL sampler would have read 1.0 where a Vulkan one reads the clear value
-	 */
+
 	public record Resolution(String declared, TargetFormat used, Reason reason, boolean alphaAdded) {
 	}
 
-	/** Case insensitive, as Iris is. Never throws, never returns null. */
+
 	public static Resolution resolve(String declared) {
 		Entry entry = DECLARED.get(declared.trim().toUpperCase(Locale.ROOT));
 		if (entry == null) {
-			// A typo in a downloaded pack costs one line of log, never a load that fails.
+
 			return new Resolution(declared, FALLBACK, Reason.UNKNOWN, false);
 		}
 
 		return new Resolution(declared, entry.used(), entry.reason(), entry.alphaAdded());
 	}
 
-	/** What a target with no directive gets: RGBA8_UNORM, reported as {@code RGBA}. */
+
 	public static Resolution defaultFormat() {
 		return new Resolution(DEFAULT_NAME, FALLBACK, Reason.EXACT, false);
 	}
 
-	/** Logical channels: four for RGB10A2, three for RG11B10. */
+
 	public int components() {
 		return this.components;
 	}
@@ -128,7 +98,7 @@ public enum TargetFormat {
 		return this.bytesPerPixel;
 	}
 
-	/** Integer targets cannot be filtered. */
+
 	public boolean integer() {
 		return this.integer;
 	}
@@ -136,7 +106,7 @@ public enum TargetFormat {
 	private static Map<String, Entry> table() {
 		Map<String, Entry> declared = new LinkedHashMap<>();
 
-		// Iris's implicit default, which packs may also write out.
+
 		exact(declared, DEFAULT_NAME, RGBA8_UNORM);
 
 		exact(declared, "R8", R8_UNORM);
@@ -177,11 +147,11 @@ public enum TargetFormat {
 		exact(declared, "RGBA32UI", RGBA32_UINT);
 		exact(declared, "RGB10_A2", RGB10A2_UNORM);
 		exact(declared, "RGB10_A2UI", RGB10A2_UINT);
-		// Three channels and no alpha, and still exact: the packing is one thirty two bit word,
-		// which every device attaches.
+
+
 		exact(declared, "R11F_G11F_B10F", RG11B10_FLOAT);
 
-		// Three components, widened. Twenty six of the corpus's declarations land here.
+
 		promoted(declared, "RGB8", RGBA8_UNORM);
 		promoted(declared, "RGB8_SNORM", RGBA8_SNORM);
 		promoted(declared, "RGB16", RGBA16_UNORM);
@@ -195,16 +165,14 @@ public enum TargetFormat {
 		promoted(declared, "RGB32I", RGBA32_SINT);
 		promoted(declared, "RGB32UI", RGBA32_UINT);
 
-		// Relics of the fixed function era with no modern equivalent at all. Every one of them
-		// gains precision here, which is what the driver has been doing for them for years
-		// anyway, and the corpus uses exactly one of them once.
+
 		replaced(declared, "RGBA2", RGBA8_UNORM, false);
 		replaced(declared, "RGBA4", RGBA8_UNORM, false);
 		replaced(declared, "R3_G3_B2", RGBA8_UNORM, true);
 		replaced(declared, "RGB5_A1", RGBA8_UNORM, false);
 		replaced(declared, "RGB565", RGBA8_UNORM, true);
-		// The one that loses something. Nine bits of mantissa per channel with a shared exponent,
-		// so half floats keep more of it than the eleven and ten bit packing would.
+
+
 		replaced(declared, "RGB9_E5", RGBA16_FLOAT, true);
 
 		return Map.copyOf(declared);

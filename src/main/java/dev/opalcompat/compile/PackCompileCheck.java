@@ -28,13 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 
-/**
- * Translates every program of a pack with Vitrail's translator and compiles every unit to SPIR-V.
- * Failures are logged with the program, the stage and the line, and the translated text of a failing
- * unit is written next to the report so the line can be read in context.
- * <p>
- * Used out of game by {@link PackCompileTool}.
- */
+
 public final class PackCompileCheck {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("OpalCompat/compile");
@@ -66,8 +60,7 @@ public final class PackCompileCheck {
 			}
 		}
 
-		// Programs the pack's shaders.properties switches off under its default settings are not drawn,
-		// and are not expected to compile either (BSL's shadowcomp needs MULTICOLORED_BLOCKLIGHT).
+
 		Set<String> switchedOff = PackLoader.load(packPath).disabledPrograms();
 
 		List<Failure> failures = new ArrayList<>();
@@ -80,14 +73,14 @@ public final class PackCompileCheck {
 					LOGGER.info("[compile] {} {}: switched off by shaders.properties", packName, path);
 					continue;
 				}
-				// composite.csh and composite.fsh are one path and two programs.
+
 				List<Set<ProgramStage>> programsAtPath = new ArrayList<>();
 				EnumSet<ProgramStage> graphics = EnumSet.copyOf(entry.getValue());
 				if (graphics.remove(ProgramStage.COMPUTE)) programsAtPath.add(EnumSet.of(ProgramStage.COMPUTE));
 				if (!graphics.isEmpty()) programsAtPath.add(graphics);
 				for (Set<ProgramStage> stages : programsAtPath) {
 					Optional<ProgramTranslator.TranslatedProgram> program;
-					// A dh_ program is only ever loaded with the far terrain there, and written for that.
+
 					EngineDefines.Environment plain = EngineDefines.machine();
 					if (path.substring(path.lastIndexOf('/') + 1).startsWith("dh_")) EngineDefines.machine(withDistant(plain));
 					try {
@@ -137,16 +130,7 @@ public final class PackCompileCheck {
 				plain.mipmapLevel(), true, plain.biomes(), plain.biomeCategories(), plain.textureFormat(), plain.bufferBlending());
 	}
 
-	/**
-	 * The programs the game's own draws ask for, as the renderer loads them: by name through the fallback
-	 * tree and with the vertex inputs of their family ({@code render/Families}, which cannot be read here
-	 * because it needs the game's vertex formats). Nothing else compiles these before the first frame that
-	 * draws one, so this is what stands between a bad translation and a family missing from the picture.
-	 * Also holds each to what a pipeline can feed: an input neither a vanilla format nor the renderer's
-	 * constants answer stops {@code PackPipeline} from being built.
-	 *
-	 * @return units found and units compiled
-	 */
+
 	private static int[] meshFamilies(OpenedPack opened, String packName, SpirvCompiler compiler, Path dumpDir,
 			List<Failure> failures) {
 		int units = 0;
@@ -159,8 +143,8 @@ public final class PackCompileCheck {
 			LOGGER.error("[compile] {}: the chain could not be planned", packName, e);
 			return new int[] {0, 0};
 		}
-		// Graphics shadow composites as the renderer loads them: one that fails in its constructor costs the
-		// whole pack, and it is what tells whether a switched off one (BSL's) stays off.
+
+
 		try {
 			for (Map.Entry<String, PackProgram.Loaded> entry : PackProgram.loadShadowComposites(opened, place).entrySet()) {
 				for (TranslatedUnit unit : entry.getValue().program().stages().values()) {
@@ -218,7 +202,7 @@ public final class PackCompileCheck {
 		return new int[] {units, compiled};
 	}
 
-	/** What the elements of a vanilla format or {@code PackPipeline.Constants} can answer. */
+
 	private static final Set<String> FEEDABLE_INPUTS = Set.of("Position", "Color", "UV0", "UV1", "UV2", "Normal",
 			"EntityIds", "MidTexCoord", "Tangent", "LineWidth");
 
@@ -265,7 +249,7 @@ public final class PackCompileCheck {
 				.map(PackProgram.Loaded::program);
 	}
 
-	/** The vertex format each family is drawn with, as far as compiling it is concerned. */
+
 	static VertexInputs inputsFor(String name) {
 		if (name.matches("(composite|deferred|prepare|begin|shadowcomp|setup)\\d*|final")) return VertexInputs.FULLSCREEN;
 		if (name.startsWith("dh_")) return VertexInputs.DISTANT;
@@ -273,7 +257,7 @@ public final class PackCompileCheck {
 			return VertexInputs.TERRAIN;
 		}
 		if (name.startsWith("gbuffers_sky")) return VertexInputs.SKY;
-		// 1.21.1 draws clouds as a plain mesh; Vitrail's CLOUDS prologue is the 26.x cell buffer.
+
 		if (name.equals("gbuffers_clouds")) return VertexInputs.WORLD;
 		if (name.equals("gbuffers_armor_glint")) return VertexInputs.GLINT;
 		if (name.equals("gbuffers_damagedblock")) return VertexInputs.CRUMBLING;

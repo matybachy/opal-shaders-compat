@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The pack's full-screen chain runs once the level (and the hand) is drawn, before the GUI. */
+
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
 
@@ -31,7 +31,7 @@ public abstract class GameRendererMixin {
 		PackRenderer.afterLevel();
 	}
 
-	/** The first of the two in {@code renderLevel}, which the bob and the nausea are then multiplied onto. */
+
 	@WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", ordinal = 0,
 			target = "Lnet/minecraft/client/renderer/GameRenderer;getProjectionMatrix(D)Lorg/joml/Matrix4f;"))
 	private Matrix4f opalcompat$cleanProjection(GameRenderer game, double fov, Operation<Matrix4f> original) {
@@ -50,7 +50,7 @@ public abstract class GameRendererMixin {
 		}
 	}
 
-	/** The two pack passes have drawn the hands already. */
+
 	@WrapOperation(method = "renderItemInHand", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V"))
 	private void opalcompat$skipVanillaHands(ItemInHandRenderer renderer, float tick, PoseStack poses,

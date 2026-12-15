@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.DimensionSpecialEffects;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** The cloud height setting ({@link CloudHeight}), where the game and a shader pack's {@code cloudHeight} both read it. */
+
 @Mixin(DimensionSpecialEffects.class)
 public abstract class DimensionSpecialEffectsMixin {
 

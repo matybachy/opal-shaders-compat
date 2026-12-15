@@ -20,11 +20,7 @@ import java.util.List;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * The pack's targets as PNG, for the autotest. Each colour target goes through a blit into eight bits a channel, which
- * every format that can be blitted converts for itself; depth is copied as it is and written as grey. Recorded at the
- * end of a frame and read back at the head of a later one, once the device has finished it.
- */
+
 final class TargetDump implements AutoCloseable {
 
 	private record Pending(String file, HostBuffer pixels, int width, int height, boolean depth, VulkanImage through) {
@@ -75,7 +71,7 @@ final class TargetDump implements AutoCloseable {
 		}
 	}
 
-	/** Once the commands have run: waits for the device, and writes everything out. Row 0 of a target is the bottom. */
+
 	@Override
 	public void close() {
 		dev.opalcompat.vk.QueueLock.deviceWaitIdle();
@@ -96,7 +92,7 @@ final class TargetDump implements AutoCloseable {
 						int at = (x + y * dump.width()) * 4;
 						int abgr;
 						if (dump.depth()) {
-							// The depth that holds anything, stretched: most of a depth buffer sits near one.
+
 							float value = bytes.getFloat(at);
 							int grey = value >= 1.0F ? 255 : (int) ((value - near) / span * 200.0F);
 							abgr = 0xFF000000 | grey << 16 | grey << 8 | grey;

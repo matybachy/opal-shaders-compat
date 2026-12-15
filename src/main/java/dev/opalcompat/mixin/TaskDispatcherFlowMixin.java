@@ -24,10 +24,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
-/**
- * More than one finished section uploaded a frame while they wait, and the urgent ones built and uploaded first, each beside
- * VulkanMod Reforged's own queue rather than at its end: {@link ChunkFlow}.
- */
+
 @Mixin(value = TaskDispatcher.class, remap = false)
 public abstract class TaskDispatcherFlowMixin {
 
@@ -50,7 +47,7 @@ public abstract class TaskDispatcherFlowMixin {
 		return ChunkFlow.uploads(budget, this.compileResults.size() + this.opalcompat$urgentResults.size());
 	}
 
-	/** An urgent task goes ahead of every queued one; a builder is woken for it as for any other. */
+
 	@Inject(method = "schedule", at = @At("HEAD"), cancellable = true)
 	private void opalcompat$urgentBuiltFirst(ChunkTask task, CallbackInfoReturnable<Boolean> cir) {
 		if (task == null || this.stopThreads || !ChunkFlow.urgent(task)) return;
@@ -59,7 +56,7 @@ public abstract class TaskDispatcherFlowMixin {
 		cir.setReturnValue(true);
 	}
 
-	/** As VulkanMod Reforged does with its own: a cancelled task is let go and the builder goes back to waiting. */
+
 	@Inject(method = "pollTask", at = @At("HEAD"), cancellable = true)
 	private void opalcompat$urgentTaken(CallbackInfoReturnable<ChunkTask> cir) {
 		ChunkTask task = this.opalcompat$urgentTasks.poll();
@@ -72,7 +69,7 @@ public abstract class TaskDispatcherFlowMixin {
 		cir.setReturnValue(task);
 	}
 
-	/** The checks VulkanMod Reforged makes before it queues a mesh, made here before this one is put aside. */
+
 	@Inject(method = "scheduleSectionUpdate", at = @At("HEAD"), cancellable = true)
 	private void opalcompat$urgentUploadedFirst(CompileResult result, ChunkTask owner, CallbackInfoReturnable<Boolean> cir) {
 		if (!ChunkFlow.urgent(owner)) return;

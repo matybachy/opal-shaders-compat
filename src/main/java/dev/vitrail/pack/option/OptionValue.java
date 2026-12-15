@@ -1,18 +1,11 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/option/OptionValue.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.option;
 
 import java.util.Locale;
 
-/**
- * A value chosen for a setting, by a profile or by the player.
- * <p>
- * The difference between a boolean and a text value is not cosmetic. Turning a toggle on means
- * uncommenting its declaration and nothing else, while giving it text means rewriting the
- * declaration; and a toggle turned off produces no line at all rather than a line saying
- * false. Collapsing the two into a string loses that.
- */
+
 public final class OptionValue {
 
 	private static final OptionValue ON = new OptionValue(true, true, null);
@@ -40,15 +33,7 @@ public final class OptionValue {
 		return new OptionValue(false, false, text);
 	}
 
-	/**
-	 * Reads a value written as text. Only the four words {@code on}, {@code true}, {@code off} and
-	 * {@code false} become booleans; a pack whose allowed values are {@code 0} and {@code 1} keeps
-	 * them as text, because turning a toggle on and giving a setting the text "1" are two
-	 * different edits to the pack's source.
-	 * <p>
-	 * A pack that writes {@code #define X true} is therefore uncommented rather than rewritten,
-	 * which is what {@code options.txt} has done since it existed.
-	 */
+
 	public static OptionValue parse(String text) {
 		String value = text.trim();
 
@@ -67,16 +52,12 @@ public final class OptionValue {
 		return this.enabled;
 	}
 
-	/** The chosen text, or null when this is a boolean. */
+
 	public String text() {
 		return this.text;
 	}
 
-	/**
-	 * The inverse of {@link #parse(String)}, so that a screen can work in text and convert only at
-	 * the edge. A boolean comes back as {@code on} or {@code off} rather than as true or false:
-	 * both read back the same, and it is the pair a settings file is written with.
-	 */
+
 	public String asText() {
 		if (!this.bool) {
 			return this.text;

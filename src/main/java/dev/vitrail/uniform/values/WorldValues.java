@@ -1,19 +1,12 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/values/WorldValues.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.values;
 
 import dev.vitrail.uniform.UniformCatalog;
 import dev.vitrail.uniform.UniformShape;
 
-/**
- * The dimension and the biome: what the world is made of where the camera stands.
- * <p>
- * The category is a {@link dev.vitrail.uniform.BiomeCategory} ordinal and the classification that
- * produces it lives against the game, because it is a cascade of tag tests all the way down. The
- * two meet at one accessor, and there is one table, not two: the defines a pack branches on are
- * named after the same enum.
- */
+
 public final class WorldValues {
 
 	private WorldValues() {

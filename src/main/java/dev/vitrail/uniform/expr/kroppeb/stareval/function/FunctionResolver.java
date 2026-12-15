@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/kroppeb/stareval/function/FunctionResolver.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr.kroppeb.stareval.function;
 
 import java.util.ArrayList;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class FunctionResolver {
 	private final Map<String, Map<Type, List<TypedFunction>>> functions;
-	// TODO: instead of a suplier we could use an int->function to make varargs
+
 	private final Map<String, Map<Type, List<Supplier<? extends TypedFunction>>>> dynamicFunctions;
 
 	public FunctionResolver(
@@ -53,11 +53,7 @@ public class FunctionResolver {
 		return u;
 	}
 
-	/**
-	 * Every name the table answers to, the internal accessors included. Replaces the upstream
-	 * method that printed the same thing to standard output: a list a test can compare against is
-	 * what proves the grammar is complete, and a print is not.
-	 */
+
 	public List<String> names() {
 		List<String> names = new ArrayList<>(this.functions.keySet());
 		for (String name : this.dynamicFunctions.keySet()) {

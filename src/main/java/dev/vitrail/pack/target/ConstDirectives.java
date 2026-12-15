@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/target/ConstDirectives.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.target;
 
 import dev.vitrail.pack.source.IncludeExpander;
@@ -9,43 +9,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Reads the {@code const <type> <name> = <value>;} declarations a unit carries.
- * <p>
- * The grammar is Iris's, transcribed rather than reasoned out, because it is what the packs are
- * written against and it is arbitrary in places: the type is matched by prefix against a closed
- * list of six, the key must be a word, and the value is whatever sits between the equals sign
- * and the first semicolon, unvalidated. A pack writes
- * {@code const int colortex0Format = R11F_G11F_B10F;}, which no compiler would take, and it
- * only stands because the line sits inside a block comment.
- * <p>
- * Which is the trap, and it is the quiet one. Nothing here skips comments and nothing here ever
- * should: every format directive in the corpus, all hundred and five of them, is written inside
- * a comment, because it has to be. A reader that strips comments first finds no formats at all,
- * allocates every target as RGBA8, and still produces a plausible image.
- * <p>
- * Dead lines are the other half of the rule and they are dropped. The expander leaves a branch
- * nobody took standing so that the compiler sees what it saw, so a pack that declares one format
- * per setting has several declarations of the same name in its text and only one of them means
- * anything.
- */
+
 public final class ConstDirectives {
 
-	/** Tested by prefix, in this order, exactly as Iris tests them. */
+
 	private static final String[] TYPES = { "int", "float", "vec2", "ivec3", "vec4", "bool" };
 
 	private ConstDirectives() {
 	}
 
-	/**
-	 * One {@code const} directive as the file wrote it.
-	 *
-	 * @param line index into {@link IncludeExpander.ExpandedUnit#lines()}, or -1 for a loose line
-	 */
+
 	public record Directive(String type, String name, String value, int line) {
 	}
 
-	/** Live lines only, in file order. */
+
 	public static List<Directive> read(IncludeExpander.ExpandedUnit unit) {
 		List<Directive> found = new ArrayList<>();
 		List<String> lines = unit.lines();
@@ -59,15 +36,14 @@ public final class ConstDirectives {
 		return List.copyOf(found);
 	}
 
-	/** Exposed on its own so the rule can be measured against one line of text. */
+
 	public static Optional<Directive> readLine(String line) {
 		return parse(line, -1);
 	}
 
 	private static Optional<Directive> parse(String line, int number) {
-		// Three substring searches before anything else. The corpus expands to millions of lines
-		// and almost none of them are declarations, so the cheap refusal is what makes the whole
-		// plan affordable.
+
+
 		if (!line.contains("const") || !line.contains("=") || !line.contains(";")) {
 			return Optional.empty();
 		}
@@ -92,8 +68,7 @@ public final class ConstDirectives {
 			}
 		}
 
-		// The space is what tells a type from the start of a longer name, so a declaration of
-		// something called intensity is not read as an int.
+
 		if (type == null || !startsWithSpace(rest)) {
 			return Optional.empty();
 		}

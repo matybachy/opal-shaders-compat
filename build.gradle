@@ -12,11 +12,10 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-// Opal and Vectors are not on a public Maven repository. What this mod calls of them is declared in src/stubs,
-// compiled against and left out of the jar; at run time their own classes answer.
+
 sourceSets.main.java.srcDir 'src/stubs/java'
 
-// VulkanMod Reforged: the release jar, fetched once and verified. See gradle.properties.
+
 def vulkanModJar = file("libs/VulkanMod-Reforged-${project.vulkanmod_version}.jar")
 if (!vulkanModJar.isFile()) {
     def name = "VulkanMod-Reforged-${project.vulkanmod_version}.jar"
@@ -34,8 +33,7 @@ if (!vulkanModJar.isFile()) {
     tmp.renameTo(vulkanModJar)
 }
 
-// Distant Horizons: compiled against, never shipped. The bridge in dev.opalcompat.dh stands in for its internal
-// renderer classes, so this is the one version it knows (see DhSupport).
+
 def distantHorizonsJar = file("libs/DistantHorizons-${project.dh_version}-fabric-neoforge.jar")
 if (!distantHorizonsJar.isFile()) {
     logger.lifecycle("Downloading ${project.dh_url}")
@@ -49,8 +47,7 @@ if (!distantHorizonsJar.isFile()) {
     tmp.renameTo(distantHorizonsJar)
 }
 
-// Validation layers for dev runs: the Khronos layer from tools/vvl (see PORTING.md), enabled through the
-// Vulkan loader's environment so VulkanMod Reforged needs no change. -Pvalidation=false turns it off.
+
 def validationDir = file('tools/vvl')
 def validationEnabled = providers.gradleProperty('validation').getOrElse('true') == 'true'
         && new File(validationDir, 'VkLayer_khronos_validation.json').isFile()
@@ -82,8 +79,7 @@ neoForge {
             client()
         }
 
-        // Loads the fixed test world, waits for the terrain, writes run/autotest/screenshot.png and
-        // result.txt, and quits. -Pautotest.frames / -Pautotest.pack / -Pautotest.options / -Pautotest.camera.
+
         autotest {
             client()
             systemProperty 'opalcompat.autotest', 'true'
@@ -108,7 +104,7 @@ repositories {
 }
 
 dependencies {
-    // On the runtime classpath as a mod jar; its own jar-in-jar carries LWJGL Vulkan, shaderc and VMA.
+
     implementation files(vulkanModJar)
     compileOnly files(distantHorizonsJar)
 
@@ -117,7 +113,7 @@ dependencies {
     compileOnly "org.lwjgl:lwjgl-vma:${project.lwjgl_version}"
 }
 
-// Out-of-game translation and compilation check of every pack in run/shaderpacks (see PackCompileTool).
+
 configurations {
     packTool
 }
@@ -133,9 +129,7 @@ dependencies {
     packTool "org.lwjgl:lwjgl-shaderc:${project.lwjgl_version}:${natives}"
 }
 
-// A copy of Distant Horizons that selects Blaze3D in its own code and calls no OpenGL of its own, for the game with this
-// mod on VulkanMod Reforged (see PatchDistantHorizons). Not part of the normal build; the jar it starts from is the
-// verified one above, and what it writes keeps the file name.
+
 sourceSets.create('dhPatch')
 
 dependencies {

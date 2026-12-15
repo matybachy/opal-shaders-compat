@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** VulkanMod's waits for the whole device, against the copies of far terrain from other threads: {@link QueueLock}. */
+
 @Mixin(value = Vulkan.class, remap = false)
 public abstract class VulkanIdleMixin {
 

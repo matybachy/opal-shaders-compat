@@ -1,5 +1,5 @@
 #version 120
-// test_composite: shows colortex0 as composite left it, with a green bar along the BOTTOM edge.
+
 uniform sampler2D colortex0;
 varying vec2 texcoord;
 void main() {

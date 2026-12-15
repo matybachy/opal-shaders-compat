@@ -5,14 +5,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.vulkanmod.render.vertex.VertexBuilder;
 import org.lwjgl.system.MemoryUtil;
 
-/**
- * Writes VulkanMod Reforged's compressed terrain vertex, byte for byte as its
- * {@code CompressedVertexBuilder} does, and fills the elements {@link TerrainFormat} appends.
- * <p>
- * Those need the whole quad: VulkanMod's block and liquid renderers write the four corners of a quad
- * one after another, so the fourth corner completes the quad and all four get the face normal, the
- * tangent, the middle of the sprite and the offset to the middle of the block.
- */
+
 public final class ExtendedVertexBuilder implements VertexBuilder {
 
 	private static final float POS_CONV_MUL = VertexBuilder.CompressedVertexBuilder.POS_CONV_MUL;
@@ -29,7 +22,7 @@ public final class ExtendedVertexBuilder implements VertexBuilder {
 	private int blockId = -1;
 	private int emission;
 
-	/** The block the following quads belong to, from {@code TerrainBufferBuilder.setBlockAttributes}. */
+
 	public void block(BlockState state) {
 		this.blockId = BlockStateIds.id(state);
 		this.emission = state.getLightEmission();
@@ -60,7 +53,7 @@ public final class ExtendedVertexBuilder implements VertexBuilder {
 	}
 
 	private void finishQuad() {
-		// Face normal from the two diagonals, which also holds for a quad that is not quite planar.
+
 		float ax = this.xs[2] - this.xs[0], ay = this.ys[2] - this.ys[0], az = this.zs[2] - this.zs[0];
 		float bx = this.xs[3] - this.xs[1], by = this.ys[3] - this.ys[1], bz = this.zs[3] - this.zs[1];
 		float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
@@ -75,7 +68,7 @@ public final class ExtendedVertexBuilder implements VertexBuilder {
 			nz = 0.0F;
 		}
 
-		// Tangent along increasing u, from the first triangle (the same construction Iris uses).
+
 		float e1x = this.xs[1] - this.xs[0], e1y = this.ys[1] - this.ys[0], e1z = this.zs[1] - this.zs[0];
 		float e2x = this.xs[2] - this.xs[0], e2y = this.ys[2] - this.ys[0], e2z = this.zs[2] - this.zs[0];
 		float du1 = this.us[1] - this.us[0], dv1 = this.vs[1] - this.vs[0];
@@ -84,7 +77,7 @@ public final class ExtendedVertexBuilder implements VertexBuilder {
 		float r = Math.abs(det) > 1.0e-12F ? 1.0F / det : 0.0F;
 		float tx = (e1x * dv2 - e2x * dv1) * r, ty = (e1y * dv2 - e2y * dv1) * r, tz = (e1z * dv2 - e2z * dv1) * r;
 		float bxx = (e2x * du1 - e1x * du2) * r, byy = (e2y * du1 - e1y * du2) * r, bzz = (e2z * du1 - e1z * du2) * r;
-		// Gram-Schmidt against the normal.
+
 		float dot = tx * nx + ty * ny + tz * nz;
 		tx -= nx * dot;
 		ty -= ny * dot;
@@ -104,7 +97,7 @@ public final class ExtendedVertexBuilder implements VertexBuilder {
 		float midU = (this.us[0] + this.us[1] + this.us[2] + this.us[3]) * 0.25F;
 		float midV = (this.vs[0] + this.vs[1] + this.vs[2] + this.vs[3]) * 0.25F;
 
-		// The block the face belongs to: the quad's centre nudged inwards, then its cell.
+
 		float cx = (this.xs[0] + this.xs[1] + this.xs[2] + this.xs[3]) * 0.25F - nx * 0.01F;
 		float cy = (this.ys[0] + this.ys[1] + this.ys[2] + this.ys[3]) * 0.25F - ny * 0.01F;
 		float cz = (this.zs[0] + this.zs[1] + this.zs[2] + this.zs[3]) * 0.25F - nz * 0.01F;

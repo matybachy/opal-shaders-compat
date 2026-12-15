@@ -20,17 +20,11 @@ import java.nio.file.StandardCopyOption;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * What the driver has built of the pack's pipelines, kept on disk between runs. A pipeline of a large pack takes
- * the driver up to a second and a frame waits for it, so without this the game stops for a moment at the first mob
- * or the first broken block of every session. Only a new pack or new pack settings pay for it now, and only once.
- * It lives as long as the device; the driver itself refuses data from another driver or GPU, and the header is
- * checked here first because a driver is not obliged to survive a bad file.
- */
+
 final class PipelineCache {
 	private static final int HEADER_SIZE = 32;
 	private static final long LARGEST_FILE = 256L * 1024 * 1024;
-	/** Saved once no new pipeline has come for this long, so a burst of them costs one write. */
+
 	private static final long QUIET_NANOS = 10_000_000_000L;
 
 	private static boolean opened;
@@ -55,7 +49,7 @@ final class PipelineCache {
 		return handle;
 	}
 
-	/** A pipeline was built: the cache has something the file has not. */
+
 	static synchronized void created(long startedNanos) {
 		unsaved = true;
 		lastCreated = System.nanoTime();
@@ -63,7 +57,7 @@ final class PipelineCache {
 		buildNanos += lastCreated - startedNanos;
 	}
 
-	/** Once a frame. The writing itself is off the render thread. */
+
 	static synchronized void saveWhenQuiet() {
 		if (!unsaved || handle == VK_NULL_HANDLE || System.nanoTime() - lastCreated < QUIET_NANOS) return;
 		unsaved = false;
@@ -96,7 +90,7 @@ final class PipelineCache {
 		}
 	}
 
-	/** What the file holds, if it was written by this driver on this GPU. */
+
 	private static byte[] stored() {
 		Path file = file();
 		try {
@@ -139,7 +133,7 @@ final class PipelineCache {
 		}
 	}
 
-	/** To the side first: a game closed half way through must not leave half a file for the driver. */
+
 	private static void write(byte[] data) {
 		Path file = file();
 		Path part = file.resolveSibling(file.getFileName() + ".part");

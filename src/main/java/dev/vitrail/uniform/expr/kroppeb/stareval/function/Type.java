@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/kroppeb/stareval/function/Type.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr.kroppeb.stareval.function;
 
 import dev.vitrail.uniform.expr.kroppeb.stareval.expression.ConstantExpression;
@@ -18,7 +18,7 @@ public abstract class Type {
 	public static final Parameter FloatParameter = new Parameter(Float);
 	public static final Primitive[] AllPrimitives = {Type.Boolean, Type.Int, Type.Float};
 
-	/** The block shape a value of this type takes, or null when nothing here can carry it. */
+
 	public static UniformShape convert(Type type) {
 		if (type == Type.Int || type == Type.Boolean) return UniformShape.INT;
 		else if (type == Type.Float) return UniformShape.FLOAT;
@@ -33,7 +33,7 @@ public abstract class Type {
 		else return null;
 	}
 
-	/** The other way round, for reading an engine value into an expression. */
+
 	public static Type of(UniformShape shape) {
 		return switch (shape) {
 			case FLOAT -> Type.Float;

@@ -8,10 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 
-/**
- * The look the pack screens share: flat tiles on the game's blurred background, a name on the left and its value on the
- * right, one accent colour. Drawn with fills and the game's font alone, so it needs no texture of its own.
- */
+
 final class Flat {
 
 	static final int PAD = 6;
@@ -33,7 +30,7 @@ final class Flat {
 	private Flat() {
 	}
 
-	/** A tile's ground: dimmer when it cannot be used, lighter under the mouse or the keyboard's focus. */
+
 	static void tile(GuiGraphics graphics, AbstractWidget widget) {
 		int x = widget.getX();
 		int y = widget.getY();
@@ -42,13 +39,7 @@ final class Flat {
 		if (widget.isFocused()) graphics.renderOutline(x, y, widget.getWidth(), widget.getHeight(), 0x80FFFFFF);
 	}
 
-	/**
-	 * A name on the left of a tile and, where there is room after it, a dimmer note. A name too long for its room scrolls
-	 * in it, as the game's own buttons do.
-	 *
-	 * @param left  where the name starts
-	 * @param right where its room ends
-	 */
+
 	static void name(GuiGraphics graphics, Font font, AbstractWidget widget, Component name, String note, int left, int right) {
 		int y = widget.getY();
 		int textY = y + (widget.getHeight() - 8) / 2;
@@ -64,11 +55,7 @@ final class Flat {
 		if (room > 24) graphics.drawString(font, font.plainSubstrByWidth(note, room), left + width + 8, textY, TEXT_DIM);
 	}
 
-	/**
-	 * A value at the right edge of a tile, in at most half of it.
-	 *
-	 * @return where the room left of it ends
-	 */
+
 	static int value(GuiGraphics graphics, Font font, AbstractWidget widget, Component value, int colour) {
 		int y = widget.getY();
 		int right = widget.getX() + widget.getWidth() - PAD;
@@ -82,11 +69,7 @@ final class Flat {
 		return right - room - PAD;
 	}
 
-	/**
-	 * A switch at the right edge of a tile.
-	 *
-	 * @return where the room left of it ends
-	 */
+
 	static int toggle(GuiGraphics graphics, AbstractWidget widget, boolean on) {
 		int trackX = widget.getX() + widget.getWidth() - PAD - 18;
 		int trackY = widget.getY() + (widget.getHeight() - 10) / 2;
@@ -96,7 +79,7 @@ final class Flat {
 		return trackX - PAD;
 	}
 
-	/** The search field: no border of its own, on a tile the screen draws behind it. */
+
 	static EditBox search(Font font, int x, int y, int width, Component narration) {
 		EditBox box = new EditBox(font, x, y, width, 12, narration);
 		box.setBordered(false);
@@ -105,7 +88,7 @@ final class Flat {
 		return box;
 	}
 
-	/** The tile behind {@link #search}, and what it asks for while it is empty. */
+
 	static void searchGround(GuiGraphics graphics, EditBox box) {
 		graphics.fill(box.getX() - PAD, box.getY() - 5, box.getX() + box.getWidth() + PAD, box.getY() + 13,
 				box.isFocused() ? TILE_HOT : TILE);
@@ -117,7 +100,7 @@ final class Flat {
 		if (box.getValue().isEmpty()) graphics.drawString(font, hint, box.getX() + 4, box.getY(), TEXT_OFF, false);
 	}
 
-	/** A button of the footer. The one that finishes the screen is filled with the accent. */
+
 	static final class Action extends Button {
 		private final boolean primary;
 

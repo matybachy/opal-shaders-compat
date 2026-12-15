@@ -18,12 +18,7 @@ import static org.lwjgl.vulkan.VK10.VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 import static org.lwjgl.vulkan.VK10.VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
 import static org.lwjgl.vulkan.VK10.VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
 
-/**
- * Device memory for one buffer of far terrain, made straight through VulkanMod's allocator, which is safe from any
- * thread. VulkanMod's own {@code MemoryManager.createBuffer} keeps its books in a map that its render thread also changes
- * outside that method's lock, so it is not called from DH's threads. A VulkanMod {@link Buffer} still, so that its upload
- * queue takes it on the render thread.
- */
+
 final class LodDeviceBuffer extends Buffer {
 
 	LodDeviceBuffer(int size) {
@@ -43,10 +38,7 @@ final class LodDeviceBuffer extends Buffer {
 		}
 	}
 
-	/**
-	 * Through VulkanMod's queue of frames, as its own buffers go: a frame recorded before this may still read it. Never
-	 * through {@code freeBuffer}, whose books do not have this buffer.
-	 */
+
 	void release() {
 		long buffer = getId();
 		long memory = getAllocation();

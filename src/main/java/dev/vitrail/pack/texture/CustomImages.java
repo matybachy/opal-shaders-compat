@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/texture/CustomImages.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.texture;
 
 import dev.vitrail.pack.model.ImageInformation;
@@ -14,20 +14,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * The storage images the loaded pack declared.
- * <p>
- * Complementary gates voxel lighting on {@code IRIS_FEATURE_CUSTOM_IMAGES}, and the define is
- * posed because the pipe behind it is there: the allocation, the 3D bind and the shadow compute
- * dispatch, which is what a pack reading the symbol goes on to use.
- */
+
 public final class CustomImages {
 
-	/**
-	 * Every word GLSL takes as an image format, which is what {@link #glslLayout} spells and so
-	 * exactly the formats a target can be given. Read to tell a format apart from the other things
-	 * a {@code layout} carries, {@code binding} and {@code set} and their values.
-	 */
+
 	private static final Set<String> LAYOUT_FORMATS = Arrays.stream(TargetFormat.values())
 			.map(CustomImages::glslLayout)
 			.collect(Collectors.toUnmodifiableSet());
@@ -39,12 +29,12 @@ public final class CustomImages {
 	private CustomImages() {
 	}
 
-	/** Whether this word names an image format, as opposed to anything else a layout carries. */
+
 	public static boolean isLayoutFormat(String word) {
 		return LAYOUT_FORMATS.contains(word);
 	}
 
-	/** Records the live {@code image.NAME} lines of the pack about to be translated. */
+
 	public static void install(ImageInformation.Reading reading) {
 		Map<String, ImageInformation> images = new LinkedHashMap<>();
 		for (ImageInformation image : reading.images()) {
@@ -65,21 +55,12 @@ public final class CustomImages {
 		key = "";
 	}
 
-	/** Formats affect typed resource names and therefore belong in the translation cache key. */
+
 	public static String key() {
 		return key;
 	}
 
-	/**
-	 * Every name an {@code image.} directive hangs on, the image and the sampler that reads the
-	 * same volume, read straight off the directives.
-	 * <p>
-	 * This is what {@link #named} answers once {@link #install} has run, and it is exposed so that
-	 * a caller needing the answer BEFORE that asks the same question of the same text instead of
-	 * asking a registry that still holds the pack before. A target plan is built while the registry
-	 * is another pack's, and a name read as unserved there and as an image here is a target
-	 * allocated for nobody, or a name handed a colour target the plan never opened.
-	 */
+
 	public static Set<String> namesOf(ImageInformation.Reading reading) {
 		Set<String> named = new LinkedHashSet<>();
 		for (ImageInformation image : reading.images()) {
@@ -90,7 +71,7 @@ public final class CustomImages {
 		return Set.copyOf(named);
 	}
 
-	/** Image name or sampler name hanging off an {@code image.} directive. */
+
 	public static boolean named(String name) {
 		return names.contains(originalName(name));
 	}
@@ -99,22 +80,19 @@ public final class CustomImages {
 		return CustomImageView.parse(name).map(CustomImageView::original).orElse(name);
 	}
 
-	/** The same names as a set, for a reader that asks about more than one of them. */
+
 	public static Set<String> names() {
 		return names;
 	}
 
-	/** The image uniform itself, as opposed to the sampler that reads the same volume. */
+
 	public static boolean storage(String name) {
 		String original = originalName(name);
 		ImageInformation image = byName.get(original);
 		return image != null && image.name().equals(original);
 	}
 
-	/**
-	 * The GLSL layout format a storage image declaration needs on Vulkan, where Iris's GL bind
-	 * supplies the format at bind time and the pack often writes none.
-	 */
+
 	public static Optional<String> layoutFormat(String name) {
 		if (!storage(name)) {
 			return Optional.empty();

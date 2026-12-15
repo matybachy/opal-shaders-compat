@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/load/PackStats.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.load;
 
 import dev.vitrail.pack.model.ProgramStage;
@@ -19,17 +19,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * The lexical measurements of a pack: how many files, includes, conditionals and settings it
- * contains, and how many of those settings actually gate code.
- * <p>
- * This is a counting pass and nothing more. It resolves no include, evaluates no condition and
- * expands nothing, which is exactly why it can be compared: the same numbers come out whatever
- * the settings are. They exist to be checked against the measurements taken from the corpus
- * before any of this was written, so the definitions here have to match those to the letter,
- * including the parts that look arbitrary. {@code #else} counts as neither a conditional nor a
- * depth change, and the nesting depth restarts at every file.
- */
+
 public final class PackStats {
 
 	private static final Pattern IF_DEFINED = Pattern.compile("^#\\s*(ifdef|ifndef)\\s+([A-Za-z_]\\w*)");
@@ -70,8 +60,7 @@ public final class PackStats {
 		this.lines = builder.lines;
 		this.options = index.count();
 
-		// A setting only counts as gating code if some conditional actually tests it. Packs
-		// declare a good many that nothing reads.
+
 		int binary = 0;
 		int multi = 0;
 		int max = 0;
@@ -102,8 +91,7 @@ public final class PackStats {
 			builder.files++;
 			builder.filesByExtension.merge(extensionOf(source.rel(file)), 1, Integer::sum);
 
-			// Nesting is counted from the top of each file. A file that opens a conditional and
-			// leaves it open does not leak that state into the next one.
+
 			int depth = 0;
 			for (String raw : source.readLines(file)) {
 				builder.lines++;
@@ -167,7 +155,7 @@ public final class PackStats {
 		Matcher identifier = IDENTIFIER.matcher(stripComment(expression));
 		while (identifier.find()) {
 			String name = identifier.group();
-			// "defined" is the operator, not something the pack declares.
+
 			if (!name.equals("defined")) {
 				builder.symbols.add(name);
 			}
@@ -240,13 +228,7 @@ public final class PackStats {
 		return new TreeMap<>(this.filesByExtension);
 	}
 
-	/**
-	 * Files carrying a stage extension, wherever they sit and whatever they are called. This is
-	 * a file count and not a program count: it includes the ones filed under a directory the
-	 * engine never walks into, and the ones whose name it does not recognise. It exists because
-	 * that is what the reference measurements counted, and the two numbers are worth seeing
-	 * next to each other.
-	 */
+
 	public int stageFiles() {
 		return this.filesByExtension.entrySet().stream()
 				.filter(entry -> ProgramStage.fromExtension(entry.getKey()).isPresent())
@@ -254,12 +236,12 @@ public final class PackStats {
 				.sum();
 	}
 
-	/** Files that are shared bodies rather than entry points, which is the other reference column. */
+
 	public int includeFiles() {
 		return this.filesByExtension.getOrDefault("glsl", 0);
 	}
 
-	/** The GLSL version most of the pack asks for, with how many files ask for it. */
+
 	public String majorityVersion() {
 		return this.versions.entrySet().stream()
 				.max(Map.Entry.comparingByValue())
@@ -267,10 +249,7 @@ public final class PackStats {
 				.orElse("none");
 	}
 
-	/**
-	 * The same columns as the reference measurements, in the same order, so that checking the
-	 * result is reading two lines side by side rather than counting by hand.
-	 */
+
 	public String tsvLine(String packName) {
 		return String.join("\t", List.of(packName,
 				Integer.toString(this.files),

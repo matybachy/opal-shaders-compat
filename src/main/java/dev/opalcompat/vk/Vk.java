@@ -8,7 +8,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/** Small helpers over VulkanMod Reforged's device. */
+
 public final class Vk {
 
 	private Vk() {
@@ -24,10 +24,7 @@ public final class Vk {
 		}
 	}
 
-	/**
-	 * The storage usage bit where this format can carry it. Asking for it where it cannot fails the image
-	 * outright, and most targets are never bound as images at all.
-	 */
+
 	public static int storageUsage(int format) {
 		try (MemoryStack stack = MemoryStack.stackPush()) {
 			VkFormatProperties properties = VkFormatProperties.malloc(stack);

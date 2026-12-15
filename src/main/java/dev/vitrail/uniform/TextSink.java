@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/TextSink.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform;
 
 import org.joml.Matrix3fc;
@@ -8,28 +8,7 @@ import org.joml.Matrix4fc;
 
 import java.util.Locale;
 
-/**
- * Writes a block as {@code name = value} text instead of as bytes.
- * <p>
- * The instrument the rest of the milestone is verified with. A uniform that is wrong does not look
- * wrong: it looks like a slightly different picture, and the project has already paid twice for
- * reading one of those as though it were right. Sent through here the same walk that fills the
- * buffer produces numbers, so {@code timeBrightness} at noon is either exactly 1.0 or it is not,
- * and a {@code sunPosition} handed over in world space stops being a plausible reflection and
- * becomes three numbers that do not match the eye space ones.
- * <p>
- * <strong>What buys this is holding the values in a block of our own.</strong> An engine that sets
- * each uniform through the GL entry points, one at a time, has no single walk to tee off. The
- * values are readable back from the processor, {@code glGetUniformfv} being there for it, but
- * reading them back is a SECOND reading, and a second reading disagreeing with the one that ran is
- * the very class of defect this hunts. Here both come out of the same walk, so this costs one class
- * rather than a redesign.
- * <p>
- * It is the same walk and not a second one, which is the only reason a line here proves anything
- * about the bytes. A member that reached the buffer through a coercion is printed after that
- * coercion, and a member nothing supplies prints the zeroes it really writes, marked, because a
- * zero that arrived through a registered source is the one failure a screenshot can never show.
- */
+
 public final class TextSink implements UniformSink {
 
 	private static final String UNSUPPLIED = "   <- nothing supplies this";
@@ -51,7 +30,7 @@ public final class TextSink implements UniformSink {
 		return this;
 	}
 
-	/** What has been written so far, one member per line and matrices over five. */
+
 	public String text() {
 		return this.text.toString();
 	}
@@ -118,10 +97,7 @@ public final class TextSink implements UniformSink {
 				{ m.m30(), m.m31(), m.m32(), m.m33() } });
 	}
 
-	/**
-	 * Column by column, the order std140 lays a matrix out and the order the sink is handed it, so
-	 * that a transposed matrix reads as transposed here rather than as a plausible other matrix.
-	 */
+
 	private UniformSink rows(float[][] columns) {
 		StringBuilder block = new StringBuilder();
 		for (float[] column : columns) {
@@ -147,7 +123,7 @@ public final class TextSink implements UniformSink {
 		return this;
 	}
 
-	/** Six significant digits, and never the locale's decimal comma: this is read by machines too. */
+
 	private static String num(float v) {
 		return String.format(Locale.ROOT, "%.6g", v);
 	}

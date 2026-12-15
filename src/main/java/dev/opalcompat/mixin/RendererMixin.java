@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Counts the frames VulkanMod Reforged actually presents, and times what handing one to the device takes. */
+
 @Mixin(value = Renderer.class, remap = false)
 public abstract class RendererMixin {
 
@@ -26,8 +26,7 @@ public abstract class RendererMixin {
 		}
 	}
 
-	// How long the two calls that hand a frame over take, for the [lean] line: the render thread spends a sixth of
-	// its time in submitFrame, and which of the two it is decides what can be done about it.
+
 	@WrapOperation(method = "submitFrame", at = @At(value = "INVOKE",
 			target = "Lorg/lwjgl/vulkan/VK10;vkQueueSubmit(Lorg/lwjgl/vulkan/VkQueue;Lorg/lwjgl/vulkan/VkSubmitInfo;J)I"))
 	private int opalcompat$timeSubmit(VkQueue queue, VkSubmitInfo submit, long fence, Operation<Integer> original) {

@@ -12,7 +12,7 @@ import java.util.HashMap;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/** An owned 1D, 2D or 3D image exposed through VMR's image interface, without forking its allocator. */
+
 public final class PackImage extends VulkanImage {
 
 	private final long memory;
@@ -79,7 +79,7 @@ public final class PackImage extends VulkanImage {
 
 	public int depth() { return this.depth; }
 
-	/** 1, 2 or 3: what a descriptor of this image's view can be declared as. */
+
 	public int dimensions() { return this.dimensions; }
 
 	public long view(int format) {
@@ -96,7 +96,7 @@ public final class PackImage extends VulkanImage {
 		});
 	}
 
-	/** Upload during pack loading; wait for this transfer before releasing its staging allocation. */
+
 	public void upload(byte[] pixels) {
 		try (HostBuffer staging = new HostBuffer(pixels.length, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, 4);
 				MemoryStack stack = MemoryStack.stackPush()) {

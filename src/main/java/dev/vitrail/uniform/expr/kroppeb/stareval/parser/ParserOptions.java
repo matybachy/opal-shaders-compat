@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/kroppeb/stareval/parser/ParserOptions.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr.kroppeb.stareval.parser;
 
 import java.util.LinkedHashMap;
@@ -32,9 +32,7 @@ public final class ParserOptions {
 		return this.binaryOpResolvers.get(c);
 	}
 
-	/**
-	 * Defines a set of rules that allows the tokenizer to identify tokens within a string.
-	 */
+
 	public interface TokenRules {
 		TokenRules DEFAULT = new TokenRules() {
 		};

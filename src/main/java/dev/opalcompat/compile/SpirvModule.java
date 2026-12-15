@@ -9,18 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * A compiled stage, read just far enough to know its resources and interface, and to renumber them.
- * <p>
- * Vitrail's translator leaves bindings and varying locations to the compiler and expects them to be
- * matched by name afterwards (Minecraft 26.x does that from SPIRV-Cross reflection). shaderc numbers
- * each stage on its own, so a pipeline renumbers its stages here: descriptors by name across the
- * program, fragment inputs onto the vertex outputs of the same name. Only decoration operands are
- * rewritten, in place.
- */
+
 public final class SpirvModule {
 
-	// Opcodes
+
 	private static final int OP_NAME = 5;
 	private static final int OP_TYPE_IMAGE = 25;
 	private static final int OP_TYPE_SAMPLER = 26;
@@ -36,7 +28,7 @@ public final class SpirvModule {
 	private static final int OP_IN_BOUNDS_ACCESS_CHAIN = 66;
 	private static final int OP_DECORATE = 71;
 
-	// Decorations
+
 	private static final int DEC_BLOCK = 2;
 	private static final int DEC_BUFFER_BLOCK = 3;
 	private static final int DEC_BUILTIN = 11;
@@ -44,14 +36,14 @@ public final class SpirvModule {
 	private static final int DEC_BINDING = 33;
 	private static final int DEC_DESCRIPTOR_SET = 34;
 
-	// Storage classes
+
 	public static final int SC_UNIFORM_CONSTANT = 0;
 	public static final int SC_INPUT = 1;
 	public static final int SC_UNIFORM = 2;
 	public static final int SC_OUTPUT = 3;
 	public static final int SC_STORAGE_BUFFER = 12;
 
-	/** Descriptor kinds, numbered as {@code VkDescriptorType}. */
+
 	public static final int SAMPLER = 0;
 	public static final int COMBINED_IMAGE_SAMPLER = 1;
 	public static final int SAMPLED_IMAGE = 2;
@@ -61,19 +53,11 @@ public final class SpirvModule {
 	public static final int UNIFORM_BUFFER = 6;
 	public static final int STORAGE_BUFFER = 7;
 
-	/**
-	 * A descriptor the stage declares. {@code dim} is SPIR-V's ({@code 1} = 2D, {@code 2} = 3D, -1 for
-	 * buffers); {@code depth} says whether it is a comparison ("shadow") sampler.
-	 */
+
 	public record Resource(String name, int type, int count, int dim, boolean depth, int bindingWord) {
 	}
 
-	/**
-	 * A user-defined input or output with a location.
-	 *
-	 * @param read whether the stage's code touches it. Every declared variable is in the entry point's
-	 *             interface whether it is read or not, so being listed says nothing.
-	 */
+
 	public record Interface(String name, int location, int locationWord, int typeId, boolean read) {
 	}
 
@@ -99,13 +83,13 @@ public final class SpirvModule {
 		Map<Integer, Integer> locationWord = new HashMap<>();
 		Map<Integer, Boolean> builtin = new HashMap<>();
 		Map<Integer, Integer> blockKind = new HashMap<>();
-		Map<Integer, int[]> pointers = new HashMap<>(); // id -> {storage, pointee}
-		Map<Integer, int[]> images = new HashMap<>(); // id -> {dim, sampled, depth}
-		Map<Integer, Integer> sampledImages = new HashMap<>(); // id -> image type
-		Map<Integer, int[]> arrays = new HashMap<>(); // id -> {element, lengthId or -1}
+		Map<Integer, int[]> pointers = new HashMap<>();
+		Map<Integer, int[]> images = new HashMap<>();
+		Map<Integer, Integer> sampledImages = new HashMap<>();
+		Map<Integer, int[]> arrays = new HashMap<>();
 		Map<Integer, Integer> constants = new HashMap<>();
 		Map<Integer, Boolean> samplers = new HashMap<>();
-		List<int[]> variables = new ArrayList<>(); // {resultType, id, storage}
+		List<int[]> variables = new ArrayList<>();
 		java.util.Set<Integer> read = new java.util.HashSet<>();
 
 		int at = 5;
@@ -235,7 +219,7 @@ public final class SpirvModule {
 		this.words[this.inputs.get(name).locationWord()] = location;
 	}
 
-	/** Every descriptor into set 0, which is the only set the pipelines here use. */
+
 	public void allInSetZero() {
 		for (int word : this.descriptorSetWords) this.words[word] = 0;
 	}

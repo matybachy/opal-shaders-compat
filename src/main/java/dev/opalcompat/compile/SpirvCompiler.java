@@ -11,17 +11,10 @@ import java.util.regex.Pattern;
 
 import static org.lwjgl.util.shaderc.Shaderc.*;
 
-/**
- * Compiles translated pack GLSL to SPIR-V with shaderc, the same LWJGL shaderc VulkanMod Reforged
- * ships. Its own options rather than VulkanMod's global ones: bindings and locations are left to the
- * compiler ({@code auto_bind_uniforms}, {@code auto_map_locations}), because Vitrail's translator
- * deliberately emits none and expects them to be matched up by name afterwards.
- * <p>
- * Compilation calls are serialised; one instance is meant to be shared.
- */
+
 public final class SpirvCompiler implements AutoCloseable {
 
-	/** {@code name:line: error: text}, which is how glslang words every diagnostic. */
+
 	private static final Pattern DIAGNOSTIC = Pattern.compile("^(.*?):(\\d+): (error|warning): (.*)$");
 
 	public record Diagnostic(String severity, int line, String message, String sourceLine) {
@@ -32,7 +25,7 @@ public final class SpirvCompiler implements AutoCloseable {
 		}
 	}
 
-	/** A compiled unit: the words, or null with the diagnostics that say why not. */
+
 	public record Result(byte[] spirv, List<Diagnostic> diagnostics) {
 		public boolean ok() {
 			return spirv != null;
@@ -52,15 +45,15 @@ public final class SpirvCompiler implements AutoCloseable {
 		this.options = shaderc_compile_options_initialize();
 		shaderc_compile_options_set_source_language(this.options, shaderc_source_language_glsl);
 		shaderc_compile_options_set_target_env(this.options, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_2);
-		// Not "performance": spirv-opt strips OpName, and stages are matched by name afterwards (SpirvModule).
+
 		shaderc_compile_options_set_optimization_level(this.options, shaderc_optimization_level_zero);
 		shaderc_compile_options_set_auto_bind_uniforms(this.options, true);
 		shaderc_compile_options_set_auto_map_locations(this.options, true);
 	}
 
 	public synchronized Result compile(String name, String source, ProgramStage stage) {
-		// Encoded off-heap by hand: the CharSequence overload goes through LWJGL's MemoryStack, which a
-		// translated unit easily outgrows.
+
+
 		ByteBuffer text = MemoryUtil.memUTF8(source, false);
 		ByteBuffer file = MemoryUtil.memUTF8(name, true);
 		ByteBuffer entry = MemoryUtil.memUTF8("main", true);

@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/BooleanVectorizedFunction.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr;
 
 import dev.vitrail.uniform.expr.kroppeb.stareval.expression.Expression;
@@ -56,10 +56,10 @@ public class BooleanVectorizedFunction implements TypedFunction {
 			this.index = i;
 			this.inner.evaluateTo(this.vectorAccessors, context, functionReturn);
 			if (!functionReturn.booleanReturn)
-				return; // if false -> return false
+				return;
 		}
 
-		// if all true (and thus the last one was true) -> return true
+
 	}
 
 	class ElementAccessExpression implements Expression {

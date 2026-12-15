@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/Val.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform;
 
 import org.joml.Matrix3f;
@@ -10,23 +10,10 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3dc;
 import org.joml.Vector3fc;
 
-/**
- * A value on its way from the catalogue to the block. Reused between members, never allocated per
- * frame.
- * <p>
- * A block can carry two hundred members and the chain writes every one of them every frame, so a
- * carrier allocated per member is two hundred short-lived objects a frame for nothing. One of
- * these is held by the block and handed to each source in turn; a source fills it and the block
- * has already written it out before the next source is asked.
- * <p>
- * The rank is what tells the shapes apart, and it is unambiguous: 1, 2, 3 and 4 for the scalars
- * and vectors, 9 for a mat3, 16 for a mat4, and 8 only ever for a fog struct. Reading past the
- * rank gives zero, which is the zero fill half of the coercion rules and costs no branch anywhere
- * else.
- */
+
 public final class Val {
 
-	/** Enough for a mat4, which is the widest thing a member can be. */
+
 	private final float[] floats = new float[16];
 
 	private final int[] ints = new int[4];
@@ -36,14 +23,7 @@ public final class Val {
 	private int rank;
 	private boolean integral;
 
-	/**
-	 * Whether {@link #floats} already holds what the value holds, which a matrix leaves false.
-	 * <p>
-	 * A matrix is written out of {@link #mat3()} or {@link #mat4()} on every road but one, a pack
-	 * declaring a mat4 name as a mat3 or the other way round, and that road reads it component by
-	 * component through {@link #f(int)}. Copying the sixteen floats at the set was paying for that
-	 * road on every matrix of every block of every frame, so it is paid where it is taken instead.
-	 */
+
 	private boolean flattened;
 
 	public Val set(float x) {
@@ -86,10 +66,7 @@ public final class Val {
 		return set(v.x(), v.y(), v.z());
 	}
 
-	/**
-	 * The camera positions are doubles all the way to here, because the shift that keeps them
-	 * inside a float is applied on the double and not after.
-	 */
+
 	public Val set(Vector3dc v) {
 		return set((float) v.x(), (float) v.y(), (float) v.z());
 	}
@@ -112,7 +89,7 @@ public final class Val {
 		return this;
 	}
 
-	/** The eight components of {@code OfFog}, in the order the struct declares them. */
+
 	public Val setFog(float r, float g, float b, float a,
 			float density, float start, float end, float scale) {
 		this.floats[0] = r;
@@ -134,7 +111,7 @@ public final class Val {
 		return this.rank;
 	}
 
-	/** Whether the value was set as an integer, which is what makes {@link #i(int)} exact. */
+
 	public boolean integral() {
 		return this.integral;
 	}
@@ -163,21 +140,17 @@ public final class Val {
 		return (int) this.floats[component];
 	}
 
-	/** Only meaningful at rank 16. */
+
 	public Matrix4fc mat4() {
 		return this.mat4;
 	}
 
-	/** Only meaningful at rank 9. */
+
 	public Matrix3fc mat3() {
 		return this.mat3;
 	}
 
-	/**
-	 * The matrix into the flat array, on the one road that reads it there and never before: the
-	 * columns of a mat3 are three long and those of a mat4 are four, and both land where the
-	 * component readers above expect them.
-	 */
+
 	private void flatten() {
 		if (this.flattened) {
 			return;
@@ -209,8 +182,7 @@ public final class Val {
 		this.ints[2] = z;
 		this.ints[3] = w;
 
-		// Mirrored into the floats as well, so that a pack declaring one of the flags a float
-		// reads it through the same path as everything else rather than a case of its own.
+
 		return scalars(rank, true, x, y, z, w);
 	}
 }

@@ -17,11 +17,7 @@ import java.util.Map;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * Render passes and framebuffers for the pack's passes, cached by their formats and image views.
- * Every attachment stays in {@code COLOR_ATTACHMENT_OPTIMAL} (or the depth equivalent) across the pass,
- * so the layout VulkanMod Reforged tracks on each {@code VulkanImage} stays true.
- */
+
 final class RenderPasses implements AutoCloseable {
 
 	private record PassKey(List<Integer> formats, int depthFormat, boolean load) {
@@ -33,12 +29,12 @@ final class RenderPasses implements AutoCloseable {
 	private final Map<PassKey, Long> passes = new HashMap<>();
 	private final Map<FramebufferKey, Long> framebuffers = new HashMap<>();
 
-	/** @param load whether the attachments keep what they held (false: the pass overwrites them all) */
+
 	long renderPass(List<Integer> formats, boolean load) {
 		return renderPass(formats, 0, load);
 	}
 
-	/** @param depthFormat the depth attachment's format, last in the attachment list, or 0 for none */
+
 	long renderPass(List<Integer> formats, int depthFormat, boolean load) {
 		return this.passes.computeIfAbsent(new PassKey(List.copyOf(formats), depthFormat, load), this::create);
 	}
@@ -78,8 +74,8 @@ final class RenderPasses implements AutoCloseable {
 				subpass.pDepthStencilAttachment(VkAttachmentReference.calloc(stack)
 						.attachment(count).layout(VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL));
 			}
-			// Earlier passes may have written or read these images in the same layout, where no
-			// layout transition carries the dependency.
+
+
 			int stages = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT
 					| VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
 			VkSubpassDependency.Buffer dependency = VkSubpassDependency.calloc(1, stack)
@@ -111,7 +107,7 @@ final class RenderPasses implements AutoCloseable {
 		});
 	}
 
-	/** Drops every framebuffer, for when the images behind them are replaced. */
+
 	void forgetFramebuffers() {
 		this.framebuffers.values().forEach(fb -> vkDestroyFramebuffer(Vk.device(), fb, null));
 		this.framebuffers.clear();

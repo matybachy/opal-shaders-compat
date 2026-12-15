@@ -29,10 +29,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-/**
- * Shaders as a page of VulkanMod Reforged's video settings, through the registry it keeps for other mods: on or off, which
- * pack, and the way to the pack's settings. Like the rest of that screen it takes effect on Apply.
- */
+
 public final class ShaderPages {
 
 	private static final String NONE = "";
@@ -54,10 +51,7 @@ public final class ShaderPages {
 				ShaderPages::apply));
 	}
 
-	/**
-	 * For a mod with screens of its own over the same selection and {@code shaderpacks/<pack>.txt}: what the page's buttons open.
-	 * The settings function gets the screen to come back to and the pack, and answers null where it cannot read that pack.
-	 */
+
 	public static void screens(Function<Screen, Screen> list, BiFunction<Screen, String, Screen> settings) {
 		listScreen = list;
 		settingsScreen = settings;
@@ -81,7 +75,7 @@ public final class ShaderPages {
 				ShaderPages::openFolder);
 		usedTextures = new SwitchOption(Component.translatable("opalcompat.page.textures"), value -> {}, AnimatedSprites::enabled);
 		usedTextures.setTooltip(Component.translatable("opalcompat.page.textures.tip"));
-		// 0 is the dimension's own height; the rest in steps of 8 blocks.
+
 		cloudHeight = new RangeOption(Component.translatable("opalcompat.page.clouds"), 0, CloudHeight.MAX, 8,
 				value -> value == 0 ? Component.translatable("opalcompat.page.clouds.game") : Component.literal(Integer.toString(value)),
 				value -> {}, CloudHeight::height);
@@ -111,7 +105,7 @@ public final class ShaderPages {
 		}
 	}
 
-	/** The pack row shows the one in use, or with shaders off the one they would come back with. */
+
 	private static String shown(String[] packs) {
 		String selected = ShaderPacks.selectedName();
 		if (!selected.isEmpty()) return selected;

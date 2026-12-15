@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/glsl/PackBuiltins.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.glsl;
 
 import java.util.ArrayList;
@@ -10,54 +10,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The GLSL functions that pack floats into whole numbers and back, written out in integer
- * arithmetic for a MoltenVK device, so that Apple's compiler never sees its own pack builtins.
- * <p>
- * <strong>What it costs a pack to keep them there.</strong> Noble writes its material into an
- * unsigned target as two {@code packUnorm4x8} words and a {@code packUnorm2x16}, one statement
- * each, and reads the two words back with {@code unpackUnorm4x8}. MoltenVK's SPIRV-Cross renders
- * those calls correctly, each on its own vector, and on an M4 through MoltenVK 1.4.2 the first
- * word still reached the target holding the float bits of its vector's first component, the
- * second word right. A pack changed so that one function packs a single distinct vector lands the
- * first word right, and so does packing it by shifts; the decode is hit the same way, the image
- * staying wrong with the pack fixed and the unpack left standing. The same stages draw right on
- * NVIDIA. So on MoltenVK every call to one of the eight goes to a helper of this translation's
- * own, and every other driver keeps the builtins, its text byte for byte what it was.
- * <p>
- * <strong>The helpers are the definitions of GLSL 4.60, section 8.4.</strong> A unorm pack clamps
- * to nought to one and a snorm pack to minus one to one, scales by 255, 65535, 127 or 32767,
- * rounds, and lays the first component in the least significant bits, a snorm component as its
- * two's complement; an unpack divides by the same figure, and a snorm unpack clamps the quotient
- * back to minus one to one. The rounding is {@code round}, the function the definition itself is
- * written with, which SPIRV-Cross hands Metal as its own {@code round}. Adding a half before a
- * truncation would not be the same function: it takes the last float below a half up, and a
- * negative half the other way. The two roundings can only part on an exact half, one half times
- * 255 for instance, where the language leaves the direction to the implementation. The quotient of
- * an unpack is one fp32 division, which is what the builtin computes too. The argument is a
- * parameter, so it is evaluated once whatever expression the pack wrote.
- * <p>
- * A signed component goes from a byte to an integer by flipping its top bit and taking the
- * midpoint off, which is two's complement read as arithmetic and needs neither a sign-extending
- * shift nor a comparison.
- */
+
 final class PackBuiltins {
 
-	/** Each builtin with the helper a call to it becomes, in the order the helpers are written. */
+
 	private static final Map<String, String> HELPERS = helpers();
 
 	private PackBuiltins() {
 	}
 
-	/** The helper a call to this builtin becomes, or null where the name is not one of the eight. */
+
 	static String helper(String builtin) {
 		return HELPERS.get(builtin);
 	}
 
-	/**
-	 * The definitions of the helpers the named builtins became, one line each, in a fixed order
-	 * whatever order the calls were met in.
-	 */
+
 	static List<String> definitions(Set<String> called) {
 		List<String> lines = new ArrayList<>();
 		for (String builtin : HELPERS.keySet()) {

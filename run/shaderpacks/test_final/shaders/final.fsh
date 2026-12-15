@@ -1,5 +1,5 @@
 #version 120
-// test_final: left half channel-swapped (BGR), right half inverted, red bar along the TOP edge.
+
 uniform sampler2D colortex0;
 varying vec2 texcoord;
 void main() {

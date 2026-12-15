@@ -10,10 +10,7 @@ import dev.opalcompat.render.DistantPlain;
 
 import java.awt.Color;
 
-/**
- * DH's settings for its far terrain with no pack, read as its {@code GlDhTerrainShaderProgram},
- * {@code GlDhFogShader} and {@code GlDhFarFadeShader} read them.
- */
+
 final class PlainLodValues {
 
 	private static final DistantPlain.Values VALUES = new DistantPlain.Values();
@@ -44,7 +41,7 @@ final class PlainLodValues {
 	}
 
 	private static void readFog(RenderParams params, DistantPlain.Values values) {
-		// As LodRenderer decides it.
+
 		Boolean forced = Config.Client.Advanced.Graphics.Fog.enableDhFog.getApiValue();
 		values.fog = forced != null ? forced : Config.Client.Advanced.Graphics.Fog.enableDhFog.get() || params.vanillaFogEnabled;
 		if (!values.fog) return;
@@ -67,7 +64,7 @@ final class PlainLodValues {
 		EDhApiHeightFogDirection direction = fog.getHeightFogDirection();
 		values.heightFogStart = fog.getHeightFogStartPercent();
 		values.heightFogLength = fog.getHeightFogEndPercent() - fog.getHeightFogStartPercent();
-		// The far fog's thickness and density, as GlDhFogShader hands them to its height fog: the same picture as on OpenGL.
+
 		values.heightFogMin = fog.getFarFogMinThickness();
 		values.heightFogRange = fog.getFarFogMaxThickness() - fog.getFarFogMinThickness();
 		values.heightFogDensity = fog.getFarFogDensity();

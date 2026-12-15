@@ -21,7 +21,7 @@ import java.util.Set;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/** image.* and bufferObject.* allocations shared across all of a pack's stages. */
+
 final class PackStorage implements AutoCloseable {
 
 	private final List<ImageInformation> imageDeclarations;

@@ -11,19 +11,12 @@ import java.nio.ByteBuffer;
 
 import static org.lwjgl.vulkan.VK10.VK_FORMAT_R8G8B8A8_UNORM;
 
-/**
- * DH's block textures on VulkanMod's images, for the far terrain with no pack: what its {@code GlBlockTextureAtlas} is on
- * OpenGL, with the same filtering. A pack has no use for it, so with a pack on the tiles just wait in DH's registry.
- * <p>
- * Where OpenGL regenerates the mip chain of the whole atlas, each tile's levels are worked out and uploaded here along
- * with it: VulkanMod's {@code ImageUtil.generateMipmaps} waits for the queue to finish, once for every frame that brings
- * new tiles, and on a new world that is many frames in a row.
- */
+
 final class LodAtlas extends AbstractBlockTextureAtlas {
 
 	static final LodAtlas INSTANCE = new LodAtlas();
 
-	/** A tile is sixteen texels. One level further and a texel would mix neighbouring tiles. */
+
 	private static final int MIP_LEVELS = 5;
 
 	private VulkanImage image;
@@ -33,24 +26,24 @@ final class LodAtlas extends AbstractBlockTextureAtlas {
 	private LodAtlas() {
 	}
 
-	/** What the frame reads; null until the first {@link #upload}. */
+
 	VulkanImage image() {
 		return this.image;
 	}
 
-	/** On the render thread. Its copies are submitted here, ahead of the frame that reads them. */
+
 	void upload() {
 		try {
 			uploadPendingTiles();
 		} finally {
-			// Left open, every upload of VulkanMod's would go into a command buffer nothing ever submits.
+
 			endRecording();
 		}
 	}
 
 	@Override
 	protected void tryCreateOrResize(int width, int height) {
-		// VulkanMod frees an image through its queue of frames: a recorded draw may still use it.
+
 		if (this.image != null) this.image.free();
 		this.image = VulkanImage.builder(width, height)
 				.setFormat(VK_FORMAT_R8G8B8A8_UNORM)
@@ -61,7 +54,7 @@ final class LodAtlas extends AbstractBlockTextureAtlas {
 		this.image.updateTextureSampler((byte) (SamplerManager.USE_MIPMAPS_BIT | SamplerManager.MIPMAP_LINEAR_FILTERING_BIT));
 	}
 
-	/** One submission for all of this frame's tiles, and on a new world that can be thousands of them. */
+
 	@Override
 	protected void beforeWriteToTexture() {
 		DeviceManager.getGraphicsQueue().startRecording();
@@ -91,7 +84,7 @@ final class LodAtlas extends AbstractBlockTextureAtlas {
 		}
 	}
 
-	/** Each texel the average of four, in place: what is written lies behind everything still to be read. */
+
 	private static void halve(ByteBuffer pixels, int width, int height) {
 		for (int row = 0; row < height / 2; row++) {
 			for (int column = 0; column < width / 2; column++) {

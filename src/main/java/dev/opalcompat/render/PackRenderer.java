@@ -127,20 +127,7 @@ import java.util.Set;
 import static org.lwjgl.vulkan.VK10.*;
 import static org.lwjgl.vulkan.VK11.VK_ERROR_OUT_OF_POOL_MEMORY;
 
-/**
- * Draws the selected pack over VulkanMod Reforged, driven by the plans Vitrail's loader makes
- * ({@code loadChain}, {@code loadTerrain}).
- * <p>
- * A frame: the level's matrices are captured when it starts ({@link #beginLevel}). Just before the sky
- * ({@link #beforeSky}) the frame opens: the targets and the depth are cleared, the begin passes run, the
- * map is drawn from the light and the prepare passes run. The chunk layers are drawn by the pack's
- * terrain programs into its own targets and depth ({@link #drawTerrain}, instead of VulkanMod's shader),
- * everything else the level draws by the program its family names ({@link #drawImmediate},
- * {@link #drawStored}). Before the first translucent layer the opaque hand is drawn, the depth is copied
- * for {@code depthtex1} and the deferred passes run. After the level ({@link #afterLevel}) the remaining
- * passes and {@code final} run, the last into the swapchain image. Each time, VulkanMod's own render
- * pass is suspended and resumed around the pack's work.
- */
+
 public final class PackRenderer implements AutoCloseable {
 
 	private static final int UBO_PAGE_BYTES = 16 << 20;
@@ -215,7 +202,7 @@ public final class PackRenderer implements AutoCloseable {
 	private VulkanImage depthNoHand;
 	private ShadowMaps shadow;
 
-	// Per frame
+
 	private boolean frameOpen;
 	private boolean shadowDone;
 	private boolean deferredDone;
@@ -224,25 +211,25 @@ public final class PackRenderer implements AutoCloseable {
 	private boolean shadowFresh = true;
 	private int nextPass;
 	private int nextAlone;
-	/** Where a compute being dispatched stands in the schedule, for what it reads and stores; null means the main halves. */
+
 	private TargetSchedule.Bound dispatchStep;
 	private long slotSerial = -1;
 	private List<Long> framePools;
 	private int framePool;
 	private final Map<GlobalsKey, FrameArena.Slice> drawGlobals = new HashMap<>();
 	private final Map<DrawKey, FrameArena.Slice> drawTransforms = new HashMap<>();
-	/** The sets the mesh draws of this frame wrote, by what they hold: a draw whose set would hold the same binds that one. */
+
 	private final Map<SetContents, Long> meshSets = new HashMap<>();
 	private final SetContents setProbe = new SetContents();
-	/** A block of noughts for a uniform block this mod knows nothing of, one for all the draws of a frame. */
+
 	private FrameArena.Slice zeroBlock;
-	/** Mesh draws that go into the same targets, waiting to be recorded in one pass: {@link #flushMeshes}. */
+
 	private final List<QueuedMesh> meshQueue = new ArrayList<>();
-	/** The images the waiting draws sample, each once: put into a layout to be read before their pass begins. */
+
 	private final List<VulkanImage> queueSampled = new ArrayList<>();
 	private List<VulkanImage> queueOutputs;
 	private boolean queueShadow;
-	/** While a draw is being queued: where {@link #describe} notes the images it samples, their layouts left for the flush. */
+
 	private List<VulkanImage> sampledLater;
 	private boolean announced;
 
@@ -251,7 +238,7 @@ public final class PackRenderer implements AutoCloseable {
 		UNANSWERED_SAID.clear();
 		if (!resizeHooked) {
 			resizeHooked = true;
-			// The swap chain's image views die with it, whatever its size: no framebuffer over one may be met again.
+
 			Renderer.getInstance().addOnResizeCallback(() -> {
 				if (active != null) active.renderPasses.forgetFramebuffers();
 			});
@@ -289,7 +276,7 @@ public final class PackRenderer implements AutoCloseable {
 							PackPipeline.Kind.QUAD));
 					this.shadowCompositeBlocks.put(name, block(name, entry.getValue(), this.values.catalog()));
 				} catch (PackPipeline.CompileException e) {
-					// The map is still drawn, and the world with it; only what this pass would add to it is missing.
+
 					OpalCompat.LOGGER.error("[pack] {} left out", name, e);
 					iterator.remove();
 				}
@@ -311,7 +298,7 @@ public final class PackRenderer implements AutoCloseable {
 					String name = entry.getKey().name().toLowerCase(Locale.ROOT) + ":" + entry.getValue().path();
 					this.terrainPipelines.put(entry.getKey(), new PackPipeline(name, entry.getValue().program(), compiler,
 							PackPipeline.Kind.TERRAIN));
-					// A pass drawn from the light reads the light's matrices under gl_ModelViewMatrix.
+
 					this.terrainBlocks.put(entry.getKey(), block(name, entry.getValue(),
 							entry.getKey().shadow() ? this.values.shadowGeometryCatalog() : this.values.geometryCatalog()));
 				}
@@ -327,11 +314,11 @@ public final class PackRenderer implements AutoCloseable {
 			this.noise = image != null
 					? uploaded(image.width(), image.height(), image.rgba(), false)
 					: uploaded(resolution, resolution, NoiseTexture.rgba(resolution), false);
-			// What Iris binds when the resource pack ships no normal or specular map: a flat normal, nothing.
+
 			this.flatNormal = uploaded(1, 1, new byte[] {(byte) 127, (byte) 127, (byte) 255, (byte) 255}, true);
 			this.noSpecular = uploaded(1, 1, new byte[] {0, 0, 0, 0}, true);
-			// A draw whose render type leaves the overlay unit empty still fetches a texel of it by UV1, so
-			// the stand-in has the real image's size. All of it means "no overlay", as (0, 10) there does.
+
+
 			byte[] noOverlayTexels = new byte[16 * 16 * 4];
 			java.util.Arrays.fill(noOverlayTexels, (byte) 255);
 			this.noOverlay = uploaded(16, 16, noOverlayTexels, true);
@@ -383,7 +370,7 @@ public final class PackRenderer implements AutoCloseable {
 		return image;
 	}
 
-	/** Every shadow colour the pack samples or a shadow program writes. */
+
 	private Set<Integer> shadowNamed() {
 		Set<Integer> named = new HashSet<>(this.chain.targets().shadowAllocated());
 		named.addAll(this.computes.shadowColours());
@@ -402,7 +389,7 @@ public final class PackRenderer implements AutoCloseable {
 		return named;
 	}
 
-	/** Which shadow colours a shadow program's draw buffers name, in the order of its outputs. */
+
 	private List<Integer> shadowWrites(PackProgram.Loaded loaded) {
 		var fragment = loaded.program().stages().get(ProgramStage.FRAGMENT);
 		List<Integer> declared = fragment == null ? List.of() : fragment.drawBuffers();
@@ -411,15 +398,13 @@ public final class PackRenderer implements AutoCloseable {
 
 	static UniformBlock block(String name, PackProgram.Loaded loaded, UniformCatalog catalog) {
 		UniformBlock block = new UniformBlock(loaded.program().uniforms(), catalog);
-		// The same few in nearly every program of a pack: said once, with the first program that asks.
+
 		if (!block.unanswered().isEmpty() && UNANSWERED_SAID.add(block.unanswered())) {
 			OpalCompat.LOGGER.info("[pack] uniforms nothing answers yet (read as zero), first in {}: {}", name, block.unanswered());
 		}
 		return block;
 	}
 
-	// ----------------------------------------------------------------------------------------------
-	// Hooks
 
 	public static void pushEntity(Entity entity) {
 		drawIds.push(active == null ? DrawIds.NONE : DrawIds.entity(entity));
@@ -445,7 +430,7 @@ public final class PackRenderer implements AutoCloseable {
 		return drawingLevel && active != null && !failedDuringFrame;
 	}
 
-	/** Whether commands can be recorded for the pack now: there is one, and VulkanMod is in a frame. */
+
 	private static boolean drawing() {
 		return active != null && !failedDuringFrame && !Renderer.skipRendering && Renderer.isRecording();
 	}
@@ -466,7 +451,7 @@ public final class PackRenderer implements AutoCloseable {
 		return phases.isEmpty() ? Families.Phase.LEVEL : phases.peek();
 	}
 
-	/** {@code LevelRenderer.renderLevel} HEAD, on the render thread. */
+
 	public static void beginLevel(Matrix4fc modelView, Matrix4fc projection) {
 		if (dumping != null) {
 			dumping.close();
@@ -480,8 +465,8 @@ public final class PackRenderer implements AutoCloseable {
 		ensureLoaded();
 		DhSupport.frame(active != null);
 		if (active != null) {
-			// What the pack draws into is VulkanMod Reforged's main pass, at its Render Scale; the game's main target
-			// keeps the window's size. viewWidth and viewHeight have to be the first.
+
+
 			VulkanImage screen = screen();
 			active.values.drawnSize(screen != null ? screen.width : 0, screen != null ? screen.height : 0);
 			active.values.advance();
@@ -489,7 +474,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** Just before {@code LevelRenderer.renderSky}: what the frame needs ahead of the world. */
+
 	public static void beforeSky(net.minecraft.client.Camera camera) {
 		if (!drawing()) return;
 		try {
@@ -499,10 +484,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * VulkanMod's {@code WorldRenderer.renderSectionLayer} HEAD. Returns whether the pack drew the
-	 * layer, in which case VulkanMod's own draw is skipped.
-	 */
+
 	public static boolean drawTerrain(RenderType renderType, double camX, double camY, double camZ) {
 		if (!drawing() || active.terrain == null) return false;
 		try {
@@ -513,14 +495,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * A mesh on the processor, from {@code BufferUploader}. True if it is dealt with; closing it stays
-	 * with the caller.
-	 *
-	 * @param appliedByHand it came through {@code BufferUploader.draw}, which draws with whatever shader
-	 *                      was applied by hand. Post chains are among those, so outside the level's own
-	 *                      parts and without an owner such a draw is left alone.
-	 */
+
 	public static boolean drawImmediate(MeshData mesh, boolean appliedByHand) {
 		if (!drawing() || !drawingLevel) return false;
 		Families.Phase current = phase();
@@ -543,12 +518,12 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** A {@code VBO} already on the GPU: the sky's and the clouds' buffers, or one of a mod's. */
+
 	public static boolean drawStored(VBO vbo, Matrix4f view, Matrix4f projection, ShaderInstance shader) {
 		if (!drawing() || !drawingLevel || shader == null) return false;
 		VboAccessor access = (VboAccessor) vbo;
-		// Transient geometry lives in VulkanMod's per frame buffers, out of reach here. A mod would have
-		// to upload through the uploader by itself to get one; VulkanMod draws it.
+
+
 		if (access.opalcompat$transientGeometry() || !access.opalcompat$hasGeometry()) return false;
 		VertexBuffer vertices = access.opalcompat$vertexBuffer();
 		if (vertices == null) return false;
@@ -560,13 +535,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * One half of Distant Horizons' terrain, from its {@code LodRenderer}.
-	 *
-	 * @param corners  xyz of each section's corner relative to the camera
-	 * @param sections the buffers of each section, near to far as DH lists them
-	 * @return whether a program of the pack drew it
-	 */
+
 	public static boolean drawDistant(boolean opaque, boolean light, float near, float far, float[] corners, LodBuffer[][] sections, int count) {
 		if (!drawing() || !active.frameOpen || active.distant == null || count == 0) return false;
 		try {
@@ -577,7 +546,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** Called at the start of vanilla's translucent stage, in both of its branches. */
+
 	public static void renderSolidHand(net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer game, float tick) {
 		if (!drawing() || !active.frameOpen || solidHandIssued) return;
 		try {
@@ -589,7 +558,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** Called at level return, after the translucent world and before the pack final. */
+
 	public static void renderTranslucentHand(net.minecraft.client.Camera camera, net.minecraft.client.renderer.GameRenderer game, float tick) {
 		if (!drawing() || !solidHandIssued) return;
 		try {
@@ -611,22 +580,19 @@ public final class PackRenderer implements AutoCloseable {
 		return handsHandled && active != null && !failedDuringFrame;
 	}
 
-	/**
-	 * Fire, water and the inside of a block over the view are the game's own, composed over the finished
-	 * picture: under Iris they are drawn past the final pass too. True if it is done here later.
-	 */
+
 	public static boolean postponeScreenEffect() {
 		if (!drawing() || !drawingLevel) return false;
 		screenEffectPostponed = true;
 		return true;
 	}
 
-	/** Whether the blob under a mob gives way, as it does under Iris wherever a pack draws real shadows. */
+
 	public static boolean drawsShadowMap() {
 		return active != null && !failedDuringFrame && active.shadowWanted();
 	}
 
-	/** After {@code GameRenderer.renderLevel}, before the GUI. */
+
 	public static void afterLevel() {
 		drawingLevel = false;
 		if (drawing()) {
@@ -643,11 +609,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * Drops the running pack so the frame after this one reads it again, with its current selection and
-	 * settings. Not at once: commands recorded for this frame may use what it holds, and
-	 * {@link #frameEnded} is where those are known to be done with.
-	 */
+
 	public static void reload() {
 		failedKey = null;
 		lastError = null;
@@ -655,17 +617,17 @@ public final class PackRenderer implements AutoCloseable {
 		if (active != null) failedDuringFrame = true;
 	}
 
-	/** For the autotest: every target of the next finished frame, as PNG files starting with this path. */
+
 	public static void requestDump(String prefix) {
 		dumpPrefix = prefix;
 	}
 
-	/** Why the last pack is not running, for the screen; the log has the rest. */
+
 	public static Optional<String> lastError() {
 		return Optional.ofNullable(lastError);
 	}
 
-	/** Whether a pack draws the level: the frame's matrices are then the ones it expects. */
+
 	public static boolean packDraws() {
 		return active != null && !failedDuringFrame;
 	}
@@ -674,12 +636,12 @@ public final class PackRenderer implements AutoCloseable {
 		return active == null || failedDuringFrame ? Optional.empty() : Optional.of(active.packName);
 	}
 
-	/** Whether this pack can only load after a restart: see {@link TerrainFormat}. */
+
 	public static boolean needsRestart(String pack) {
 		return !pack.isEmpty() && !TerrainFormat.EXTENDED;
 	}
 
-	/** The pack is gone and VulkanMod Reforged draws on its own; what is left to do is to say so. */
+
 	private static void report(String pack, Throwable e) {
 		StringBuilder text = new StringBuilder(pack).append(": ");
 		for (Throwable cause = e; cause != null; cause = cause.getCause()) {
@@ -696,11 +658,11 @@ public final class PackRenderer implements AutoCloseable {
 		OpalCompat.LOGGER.error("Shader pack {} failed while drawing; turning it off", active.packName, e);
 		report(active.packName, e);
 		failedKey = activeKey;
-		// Recorded commands still reference this pack until VulkanMod submits the frame.
+
 		failedDuringFrame = true;
 	}
 
-	/** Called after VulkanMod finishes or discards the recorded frame. */
+
 	public static void frameEnded() {
 		frameSerial++;
 		FrameStats.frame();
@@ -710,7 +672,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** Which frame VulkanMod is recording: a frame slot's memory can be reused once per value. */
+
 	static long frameSerial() {
 		return frameSerial;
 	}
@@ -718,8 +680,8 @@ public final class PackRenderer implements AutoCloseable {
 	private static void ensureLoaded() {
 		ClientLevel level = Minecraft.getInstance().level;
 		Optional<Path> pack = ShaderPacks.selectedPath();
-		// Without the extended mesh (TerrainFormat) a pack would run with its world drawn by VulkanMod, which
-		// looks like a broken pack. Say what it takes instead, once.
+
+
 		if (level == null || pack.isEmpty() || needsRestart(ShaderPacks.selectedName())) {
 			if (active != null) shutDown();
 			return;
@@ -732,7 +694,7 @@ public final class PackRenderer implements AutoCloseable {
 			active = new PackRenderer(pack.get(), dimension);
 			activeKey = key;
 			lastError = null;
-			// What block.properties gives a block is in the mesh; a new world's first mesh comes after this.
+
 			if (remeshOnLoad) {
 				remeshOnLoad = false;
 				Minecraft mc = Minecraft.getInstance();
@@ -762,14 +724,12 @@ public final class PackRenderer implements AutoCloseable {
 		return "world0";
 	}
 
-	// ----------------------------------------------------------------------------------------------
-	// Frame
 
 	static VulkanImage screen() {
 		return Renderer.getInstance().getMainPass().getColorAttachment();
 	}
 
-	/** Once per frame, before the pack's first draw: size, descriptors, clears, begin. */
+
 	private void openFrame(VkCommandBuffer cmd, MemoryStack stack) {
 		if (this.frameOpen) return;
 		dropMeshes();
@@ -797,9 +757,8 @@ public final class PackRenderer implements AutoCloseable {
 				this.distantDepthNoWater = VulkanImage.createDepthImage(DEPTH_FORMAT, screen.width, screen.height, usage, false, true);
 			}
 		}
-		// What this slot's last frame used is free again, its fence having been waited by VulkanMod. Not a
-		// second time within one frame, though: a mod that draws the level twice has commands recorded that
-		// still use the first round's sets and memory.
+
+
 		if (this.slotSerial != frameSerial) {
 			this.slotSerial = frameSerial;
 			int frame = Renderer.getCurrentFrame();
@@ -815,8 +774,7 @@ public final class PackRenderer implements AutoCloseable {
 		this.meshSets.clear();
 		this.zeroBlock = null;
 
-		// Iris's order: images, the light's computes, the maps, then the targets, which is what those computes
-		// may read of the frame before. Unless there is none yet: the first time they are cleared ahead of them.
+
 		boolean fresh = this.targetsFresh;
 		this.storage.beginFrame(cmd, stack);
 		if (fresh) clearTargets(cmd, stack);
@@ -827,25 +785,20 @@ public final class PackRenderer implements AutoCloseable {
 			clearDepth(cmd, stack, this.distantDepthNoWater);
 		}
 		this.values.renderStage(RenderStage.NONE);
-		// Once for every size the targets take: what setup makes may live in them.
+
 		if (fresh) dispatch(cmd, stack, this.computes.setup(), null, 1, 1);
 		runPasses(cmd, stack, this.chain.chain().beginEnd(), "begin");
 	}
 
-	/**
-	 * The passes up to {@code until}, each with its computes ahead of it, and the computes of programs that
-	 * draw nothing at their moment among them.
-	 *
-	 * @param stage the family that ends there: what stands alone in it runs even with no pass after it
-	 */
+
 	private void runPasses(VkCommandBuffer cmd, MemoryStack stack, int until, String stage) {
 		List<ChainPlan.Pass> passes = this.chain.chain().passes();
 		VulkanImage screen = screen();
 		this.values.renderStage(RenderStage.NONE);
 		for (; this.nextPass < Math.min(until, passes.size()); this.nextPass++) {
 			String program = passes.get(this.nextPass).program();
-			// Each pass in a frame of its own: the stack is 64 KiB, a pack may have dozens of them, and running
-			// out of it is an Error that nothing here would catch.
+
+
 			try (MemoryStack frame = stack.push()) {
 				dispatchAlone(cmd, frame, screen, alone -> ProgramNames.before(alone.program(), program));
 				dispatchBefore(cmd, frame, screen, program);
@@ -870,11 +823,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * Computes of one moment, outside any pass, on the halves {@code step} stands on, with Iris's barriers: one
-	 * ahead of each dispatch ({@code ComputeProgram.dispatch}), one behind them all for what reads the results.
-	 * {@link #writeDescriptors} moves what they store and read into its layout on the way.
-	 */
+
 	private void dispatch(VkCommandBuffer cmd, MemoryStack stack, List<PackComputes.Dispatch> dispatches,
 			TargetSchedule.Bound step, int width, int height) {
 		if (dispatches.isEmpty()) return;
@@ -900,7 +849,7 @@ public final class PackRenderer implements AutoCloseable {
 		StorageBuffer counts = indirect == null ? null : this.storage.buffer((int) indirect[0]);
 		if (indirect != null && counts == null) throw new IllegalStateException("indirect." + dispatch.name() + " names no buffer");
 		int[] groups = indirect == null ? dispatch.compute().groupsAt(width, height) : null;
-		// Nought is how a pack turns a pass off.
+
 		if (groups != null && (groups[0] <= 0 || groups[1] <= 0 || groups[2] <= 0)) return;
 		long set = allocateSet(stack, pipeline.setLayout());
 		writeDescriptors(stack, set, pipeline, dispatch.compute().loaded(), dispatch.block(), List.of(), null,
@@ -916,7 +865,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** The opaque world is done: the depth without translucents, and the deferred passes. */
+
 	private void deferred(VkCommandBuffer cmd, MemoryStack stack) {
 		if (this.deferredDone) return;
 		this.deferredDone = true;
@@ -925,7 +874,7 @@ public final class PackRenderer implements AutoCloseable {
 		runPasses(cmd, stack, this.chain.chain().deferredEnd(), "deferred");
 	}
 
-	/** {@code depthtex2}: everything opaque but the hand. Iris copies it at the same moment ({@code beginHand}). */
+
 	private void copyPreHandDepth() {
 		if (this.preHandDepthCopied) return;
 		this.preHandDepthCopied = true;
@@ -942,7 +891,7 @@ public final class PackRenderer implements AutoCloseable {
 		TerrainRenderType type = TerrainRenderType.get(renderType);
 		Set<TerrainRenderType> drawn = Initializer.CONFIG.uniqueOpaqueLayer
 				? TerrainRenderType.COMPACT_RENDER_TYPES : TerrainRenderType.SEMI_COMPACT_RENDER_TYPES;
-		if (!drawn.contains(type)) return true; // VulkanMod folds this layer into another one.
+		if (!drawn.contains(type)) return true;
 		TerrainPass pass = switch (type) {
 			case SOLID -> TerrainPass.SOLID;
 			case TRANSLUCENT -> TerrainPass.TRANSLUCENT;
@@ -993,8 +942,8 @@ public final class PackRenderer implements AutoCloseable {
 			String askedName = pass == TerrainPass.TRANSLUCENT ? "gbuffers_water" : bareName;
 			List<PackPipeline.Blend> blends = blends(askedName, bareName, outputs.size(),
 					pass == TerrainPass.TRANSLUCENT ? PackPipeline.Blend.TRANSLUCENT : PackPipeline.Blend.OFF);
-			// Translucent culled as well, as vanilla's render type and Iris do: water emits its surface
-			// a second time facing down, and drawn unculled that copy covers the upward one.
+
+
 			boolean cull = Initializer.CONFIG.backFaceCulling;
 			PackPipeline.Style style = new PackPipeline.Style(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, true, true,
 					VK_COMPARE_OP_LESS_OR_EQUAL, cull ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_NONE, 0xF, false, blends);
@@ -1008,7 +957,7 @@ public final class PackRenderer implements AutoCloseable {
 		return true;
 	}
 
-	/** Begins a pass over the given targets and the world's depth; returns the render pass. */
+
 	private long beginGeometryPass(VkCommandBuffer cmd, MemoryStack stack, List<VulkanImage> outputs) {
 		return beginGeometryPass(cmd, stack, outputs, this.depth);
 	}
@@ -1021,7 +970,7 @@ public final class PackRenderer implements AutoCloseable {
 		List<Integer> formats = outputs.stream().map(image -> image.format).toList();
 		long renderPass = this.renderPasses.renderPass(formats, DEPTH_FORMAT, true);
 		long[] views = new long[outputs.size() + 1];
-		// A framebuffer may not be larger than any attachment; a scaled target only crops the draw.
+
 		int width = depthImage.width;
 		int height = depthImage.height;
 		for (int i = 0; i < outputs.size(); i++) {
@@ -1035,7 +984,7 @@ public final class PackRenderer implements AutoCloseable {
 		return renderPass;
 	}
 
-	/** Everything a draw's two uniform blocks are written from; draws that agree on it share them. */
+
 	private record DrawKey(Matrix4f modelView, Matrix4f projection, float r, float g, float b, float a,
 			Matrix4f texture, float alpha, RenderStage stage) {
 	}
@@ -1043,7 +992,7 @@ public final class PackRenderer implements AutoCloseable {
 	private record GlobalsKey(UniformBlock block, DrawKey draw) {
 	}
 
-	/** The images the game has bound for a draw. Any of them may be null. */
+
 	private record GameImages(VulkanImage atlas, VulkanImage lightmap, VulkanImage overlay) {
 	}
 
@@ -1051,22 +1000,16 @@ public final class PackRenderer implements AutoCloseable {
 			DrawKey key, VertexFormat format, float biasUnits, float biasFactor) {
 	}
 
-	/** Drawn by nothing at all, as opposed to a null plan, which hands the draw back to VulkanMod. */
+
 	private static final PlannedMesh DROPPED = new PlannedMesh(null, List.of(), null, null, null, 0.0F, 0.0F);
 
-	/**
-	 * Which program a draw belongs to, into what, in which state: the state is the game's, read off
-	 * VulkanMod's tracking of it, as the game set it up for this very draw.
-	 * <p>
-	 * A draw handed back lands in VulkanMod's own target, which the final pass overwrites, so it is lost
-	 * without being an error: that is what happens to what no program of the pack serves.
-	 */
+
 	private PlannedMesh planMesh(String shader, VertexFormat format, VertexFormat.Mode mode, Families.Phase phase,
 			Matrix4fc view, Matrix4fc projection) {
 		if (!this.frameOpen || this.targets == null) return null;
 		boolean light = phase.light();
 		PipelineState.BlendInfo blend = PipelineState.blendInfo;
-		// What a pack pipeline here has no state for. None of the game's world geometry asks for it.
+
 		if (!light && (VRenderSystem.stencilTest || VRenderSystem.logicOp || blend.enabled
 				&& (blend.blendOpRgb != VK_BLEND_OP_ADD || blend.blendOpAlpha != VK_BLEND_OP_ADD))) return null;
 
@@ -1076,7 +1019,7 @@ public final class PackRenderer implements AutoCloseable {
 		Families.Piece piece = Families.resolve(name, format, phase, blend.enabled);
 		if (piece == null) return light ? DROPPED : null;
 		Optional<MeshPrograms.Program> candidate = this.meshPrograms.resolve(piece, this.deferredDone);
-		// Still being translated and compiled on the shader thread: left out of the picture until it is there.
+
 		if (candidate == null) {
 			FrameStats.waiting();
 			return DROPPED;
@@ -1088,7 +1031,7 @@ public final class PackRenderer implements AutoCloseable {
 		if (light) {
 			for (int index : shadowWrites(program.loaded())) outputs.add(this.shadow.colour(index));
 		} else {
-			// One pass, one render area, and the depth is the size of the screen.
+
 			if (!program.pass().size().equals(TargetSize.ofScreen())) return null;
 			for (ChainPlan.Attachment attachment : program.pass().attachments()) {
 				PackTargets.Target target = this.targets.target(attachment.target());
@@ -1109,7 +1052,7 @@ public final class PackRenderer implements AutoCloseable {
 			style = new PackPipeline.Style(MeshDraw.topology(mode), true, true, VK_COMPARE_OP_LESS_OR_EQUAL,
 					VK_CULL_MODE_NONE, 0xF, false, blends);
 		} else {
-			// GL's 512..519 and Vulkan's 0..7 name the comparisons in one order.
+
 			int depthOp = VRenderSystem.depthFun - 512;
 			if (depthOp < VK_COMPARE_OP_NEVER || depthOp > VK_COMPARE_OP_ALWAYS) throw new IllegalStateException("Unknown depth function");
 			style = new PackPipeline.Style(MeshDraw.topology(mode), VRenderSystem.depthTest, VRenderSystem.depthMask, depthOp,
@@ -1122,7 +1065,7 @@ public final class PackRenderer implements AutoCloseable {
 		return new PlannedMesh(program, outputs, style, key, format, biasUnits, biasFactor);
 	}
 
-	/** What {@code shaders.properties} switches off ({@code sun=false}, {@code clouds=off}, {@code weather=false}). */
+
 	private boolean dropped(RenderStage stage) {
 		ShaderProperties.SkyElements elements = this.values.skyElements();
 		return switch (stage) {
@@ -1148,16 +1091,16 @@ public final class PackRenderer implements AutoCloseable {
 		return true;
 	}
 
-	/** A batch holding entities and block entities, drawn run by run in its own order. */
+
 	private boolean mixedMesh(MeshData mesh, DrawIds[] ids, String shader) {
 		MeshData.DrawState state = mesh.drawState();
 		List<MixedMesh.Run> runs = MixedMesh.split(mesh, ids);
 		if (runs.isEmpty()) {
 			return immediateMesh(state, mesh.vertexBuffer(), mesh.indexBuffer(), ids, shader, Families.Phase.LEVEL);
 		}
-		// Every run first, so that one VulkanMod has to draw leaves the whole batch to it.
+
 		List<PlannedMesh> plans = new ArrayList<>(runs.size());
-		// One stream serves every run, so it holds what any of their programs reads.
+
 		int derive = 0;
 		for (MixedMesh.Run run : runs) {
 			PlannedMesh planned = planMesh(shader, state.format(), state.mode(),
@@ -1190,17 +1133,14 @@ public final class PackRenderer implements AutoCloseable {
 		return true;
 	}
 
-	/**
-	 * @param together the mesh is this mod's copy, in this frame's memory, so that it may wait for the draws after it
-	 *                 and be recorded with them. A {@code VBO} is read where it lies and is drawn at once, as before.
-	 */
+
 	private void submitMesh(PlannedMesh planned, MeshDraw draw, boolean together) {
 		MeshPrograms.Program program = planned.program();
 		PackPipeline pipeline = program.pipeline();
 		List<VulkanImage> outputs = planned.outputs();
 		GameImages images = new GameImages(glImage(RenderSystem.getShaderTexture(0)), glImage(RenderSystem.getShaderTexture(2)),
 				glImage(RenderSystem.getShaderTexture(1)));
-		// The driver builds a pipeline it has not seen on the shader thread; this draw is left out until it has.
+
 		List<Integer> formats = outputs.stream().map(image -> image.format).toList();
 		long handle = pipeline.readyPipeline(this.renderPasses.renderPass(formats, program.shadow() ? this.shadow.depthFormat() : DEPTH_FORMAT, true),
 				outputs.size(), planned.style(), planned.format(), draw.derived());
@@ -1210,7 +1150,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 		FrameStats.mesh();
 		LeanFrame.meshDraws++;
-		// A program that touches storage has a barrier between its draws, which a pass cannot hold.
+
 		if (together && LeanFrame.ENABLED && !pipeline.touchesStorage()) {
 			if (!joins(program.shadow(), outputs)) flushMeshes();
 			long queueStarted = System.nanoTime();
@@ -1237,11 +1177,11 @@ public final class PackRenderer implements AutoCloseable {
 		FrameStats.meshTime(System.nanoTime() - meshStarted);
 	}
 
-	/** A mesh draw with everything it binds settled, short of being recorded. */
+
 	private record QueuedMesh(long pipeline, long layout, long set, boolean bias, float biasUnits, float biasFactor, MeshDraw draw) {
 	}
 
-	/** Whether a draw into these targets can be recorded in the pass of the ones waiting. */
+
 	private boolean joins(boolean shadow, List<VulkanImage> outputs) {
 		if (this.meshQueue.isEmpty()) return true;
 		if (this.queueShadow != shadow || this.queueOutputs.size() != outputs.size()) return false;
@@ -1251,17 +1191,7 @@ public final class PackRenderer implements AutoCloseable {
 		return true;
 	}
 
-	/**
-	 * Settles what a mesh draw binds and leaves it waiting. Every draw used to end VulkanMod's pass, begin one of the
-	 * pack's, draw, end it and have VulkanMod begin its own again; the draws of a level's entities, block entities and
-	 * particles come dozens in a row into the same targets, and here they wait for one another and are recorded in one
-	 * pass ({@link #flushMeshes}).
-	 * <p>
-	 * Nothing is recorded here. The set is written now, with the uniform blocks as the draw found them; the vertices
-	 * are this frame's copy; the pipeline carries the game's state as it was. The images the draw samples are only
-	 * noted, since a layout cannot change inside a pass: none of them is a target of the waiting draws, which all draw
-	 * into the same ones and never sample what they draw into.
-	 */
+
 	private void queueMesh(PlannedMesh planned, MeshDraw draw, long handle, GameImages images) {
 		MeshPrograms.Program program = planned.program();
 		PackPipeline pipeline = program.pipeline();
@@ -1281,12 +1211,7 @@ public final class PackRenderer implements AutoCloseable {
 				planned.biasFactor(), draw));
 	}
 
-	/**
-	 * Records the waiting mesh draws, in the order they came, in one pass. Called before anything else of this class
-	 * is recorded and before what they drew into is read or copied: every other place that records begins with it,
-	 * and so does a mesh draw that goes into other targets. Those are the places a mesh draw itself was recorded in
-	 * before, so VulkanMod's state is taken and put back here exactly where it was then.
-	 */
+
 	private void flushMeshes() {
 		if (this.meshQueue.isEmpty()) return;
 		if (!this.frameOpen) {
@@ -1341,12 +1266,7 @@ public final class PackRenderer implements AutoCloseable {
 		noted.add(image);
 	}
 
-	/**
-	 * The atlas and the light map of the chunk layers, looked up through VulkanMod's GL emulation (its
-	 * own slots are only filled when its pipeline draws). Asked for directly and not through a layer's
-	 * render state: under Fabulous that state binds a render target, which begins a pass of VulkanMod's
-	 * right where the pack is about to begin its own.
-	 */
+
 	private static GameImages chunkImages() {
 		Minecraft minecraft = Minecraft.getInstance();
 		LightTexture light = minecraft.gameRenderer.lightTexture();
@@ -1357,17 +1277,7 @@ public final class PackRenderer implements AutoCloseable {
 		return new GameImages(atlas, lightmap, null);
 	}
 
-	/**
-	 * The chunk programs, the translucent pass reading the halves the deferred stage leaves, as it writes them.
-	 * <p>
-	 * {@code loadTerrain} binds each program by its file, and the schedule places every {@code gbuffers} file with
-	 * the opaque world, before the deferreds. The translucent pass is drawn after them ({@link TerrainPass#afterDeferred},
-	 * {@code flippedAfterTranslucent} in Iris) and its attachments are already taken there ({@code ChainPlan.geometryOf}),
-	 * so its reads have to be too, the way {@link MeshPrograms} and {@link DistantPrograms} bind theirs. Read from the
-	 * half before, Complementary's {@code gbuffers_water} took the clouds' depth from the {@code gaux2} composite1 left
-	 * the frame before rather than the one deferred1 had just written: r5.9 copied that depth there, r5.10 writes its
-	 * light shaft factor instead, mostly nought, and the cloud test then threw away every pixel of water, ice and glass.
-	 */
+
 	private static PackProgram.Terrain readingAfterDeferred(PackProgram.Terrain terrain, PackProgram.Chain chain) {
 		TargetSchedule schedule = chain.targets().schedule();
 		Map<TerrainPass, PackProgram.Loaded> programs = new EnumMap<>(TerrainPass.class);
@@ -1383,7 +1293,7 @@ public final class PackRenderer implements AutoCloseable {
 		return new PackProgram.Terrain(programs, terrain.carried());
 	}
 
-	/** What the pack's {@code blend.<program>} directives ask for, per attachment. */
+
 	private List<PackPipeline.Blend> blends(String asked, String served, int attachments, PackPipeline.Blend fallback) {
 		List<PackPipeline.Blend> blends = new ArrayList<>(Math.max(1, attachments));
 		for (int rank = 0; rank < Math.max(1, attachments); rank++) {
@@ -1406,12 +1316,12 @@ public final class PackRenderer implements AutoCloseable {
 		return texture == null ? null : texture.getVulkanImage();
 	}
 
-	/** A target with a mip chain renders into its first level; a framebuffer takes a one-level view. */
+
 	private static long attachmentView(VulkanImage image) {
 		return image.mipLevels > 1 ? image.getLevelImageView(0) : image.getImageView();
 	}
 
-	/** VulkanMod's own draw loop over its chunk areas, with the pack's pipeline bound. */
+
 	private static void drawSections(VkCommandBuffer cmd, MemoryStack stack, PackPipeline pipeline, TerrainRenderType type,
 			double camX, double camY, double camZ) {
 		boolean translucent = type == TerrainRenderType.TRANSLUCENT;
@@ -1434,7 +1344,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** Binds what one chunk area's sections are drawn out of; false if it has nothing for this layer. */
+
 	private static boolean bindArea(VkCommandBuffer cmd, MemoryStack stack, PackPipeline pipeline, ChunkArea area,
 			TerrainRenderType type, double camX, double camY, double camZ) {
 		DrawBuffers buffers = area.getDrawBuffers();
@@ -1463,14 +1373,7 @@ public final class PackRenderer implements AutoCloseable {
 				draw.opalcompat$baseInstance());
 	}
 
-	// ----------------------------------------------------------------------------------------------
-	// Shadow
 
-	/**
-	 * The frame opens here, and the map is drawn: solid and cut-out terrain, what the mesh families
-	 * cast, the copy without translucents, translucent terrain. The prepare passes read the map of this
-	 * frame, so they run behind it. Iris's order ({@code shadows/ShadowRenderer.java}).
-	 */
 	private void openAndShadow(net.minecraft.client.Camera camera) {
 		flushMeshes();
 		var position = camera.getPosition();
@@ -1483,7 +1386,7 @@ public final class PackRenderer implements AutoCloseable {
 			if (this.shadowDone) return;
 			this.shadowDone = true;
 			ShadowCasters casters = this.values.shadowCasters();
-			// No shadow program means no map, whatever the casters say: the mobs would be walked for nothing.
+
 			boolean map = shadowWanted();
 			Collection<ShadowArea> areas = map ? shadowSections(camX, camY, camZ) : List.of();
 			if (!areas.isEmpty() && casters.terrain()) {
@@ -1494,9 +1397,9 @@ public final class PackRenderer implements AutoCloseable {
 			if (map && casters.anyFeature()) {
 				List<RenderSection> sections = areas.stream().flatMap(area -> area.sections().stream()).toList();
 				ShadowFeatures.render(this.values, camera, sections, casters);
-				// The mobs and block entities it drew are waiting: into the map before it is copied and read.
+
 				flushMeshes();
-				// The nested draws resume VulkanMod's target; the depth copy must be outside that pass.
+
 				renderer.endRenderPass(cmd);
 			}
 			boolean distantCasts = map && this.distant != null && this.values.dhShadow();
@@ -1531,7 +1434,7 @@ public final class PackRenderer implements AutoCloseable {
 		try (Renderer.RenderTargetScope scope = renderer.temporaryRenderTarget(); MemoryStack stack = MemoryStack.stackPush()) {
 			renderer.endRenderPass(cmd);
 			LodBuffer.afterCopies(cmd, stack);
-			// The water reads what the deferred stage made of the world, as the world's own water does.
+
 			if (half == DistantPrograms.Half.WATER) deferred(cmd, stack);
 
 			List<VulkanImage> outputs = new ArrayList<>();
@@ -1548,7 +1451,7 @@ public final class PackRenderer implements AutoCloseable {
 			this.values.passAlphaTest(0.0F);
 			this.values.renderStage(opaque ? RenderStage.TERRAIN_SOLID : RenderStage.TERRAIN_TRANSLUCENT);
 			if (!light) {
-				// DH's volume: the frame's matrix with its own planes, in the OpenGL form like every matrix handed in here.
+
 				Matrix4f projection = new Matrix4f(LevelCapture.cleanProjection());
 				projection.m22((far + near) / (near - far));
 				projection.m32(2.0F * far * near / (near - far));
@@ -1559,7 +1462,7 @@ public final class PackRenderer implements AutoCloseable {
 				this.values.passColour(WHITE);
 			}
 
-			// Each section's corner in a slot of its own, moved to with a dynamic offset.
+
 			FrameArena.Slice slots = this.ubo.allocate(count * UBO_ALIGNMENT);
 			ByteBuffer bytes = slots.bytes().order(ByteOrder.LITTLE_ENDIAN);
 			for (int i = 0; i < count; i++) {
@@ -1575,7 +1478,7 @@ public final class PackRenderer implements AutoCloseable {
 
 			String bareName = half.program;
 			List<PackPipeline.Blend> blends = blends(bareName, bareName, outputs.size(), half.water && !light ? PackPipeline.Blend.TRANSLUCENT : PackPipeline.Blend.OFF);
-			// DH culls its opaque half, a pack's water stays seen from below, and nothing is culled in the map.
+
 			int cull = opaque && !light ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_NONE;
 			PackPipeline.Style style = new PackPipeline.Style(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, true, true,
 					VK_COMPARE_OP_LESS_OR_EQUAL, cull, 0xF, false, blends);
@@ -1586,7 +1489,7 @@ public final class PackRenderer implements AutoCloseable {
 			java.nio.IntBuffer offsets = stack.mallocInt(1);
 			LongBuffer vertexBuffer = stack.mallocLong(1);
 			LongBuffer vertexOffset = stack.mallocLong(1);
-			// Blended far to near, as DH lists them the other way.
+
 			for (int s = 0; s < count; s++) {
 				int section = half.water ? count - 1 - s : s;
 				offsets.put(0, section * UBO_ALIGNMENT);
@@ -1604,7 +1507,7 @@ public final class PackRenderer implements AutoCloseable {
 		return true;
 	}
 
-	/** Whether the pack has anything to draw the map with; the map then stays clear, as in Iris. */
+
 	private boolean shadowWanted() {
 		if (this.terrain == null) return false;
 		for (TerrainPass pass : this.terrainPipelines.keySet()) {
@@ -1616,11 +1519,7 @@ public final class PackRenderer implements AutoCloseable {
 	private record ShadowArea(ChunkArea area, List<RenderSection> sections) {
 	}
 
-	/**
-	 * The compiled sections the light sees, by chunk area. VulkanMod's graph walks from the camera, so
-	 * a section it has never reached has no mesh and casts nothing here, however close to the frustum.
-	 * Voxelising programs keep what lies outside the frustum: their volume is not limited to the map.
-	 */
+
 	private Collection<ShadowArea> shadowSections(double camX, double camY, double camZ) {
 		int chunks = Minecraft.getInstance().options.getEffectiveRenderDistance();
 		boolean voxelised = this.terrain != null && this.terrain.programs().entrySet().stream()
@@ -1685,7 +1584,7 @@ public final class PackRenderer implements AutoCloseable {
 		vkCmdEndRenderPass(cmd);
 	}
 
-	/** Begins a pass over the given shadow colours and {@code shadowtex0}; returns the render pass. */
+
 	private long beginShadowPass(VkCommandBuffer cmd, MemoryStack stack, List<VulkanImage> outputs) {
 		for (VulkanImage output : outputs) {
 			output.transitionImageLayout(stack, cmd, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
@@ -1706,18 +1605,14 @@ public final class PackRenderer implements AutoCloseable {
 		return this.chain.targets().directives().mipmapRequests().getOrDefault(name, Set.of());
 	}
 
-	/**
-	 * Shadow composites have their own flip counter, independent of the main colour chain. The order of
-	 * the flips is Iris's ({@code ShadowCompositeRenderer}): the pass's outputs unless it says no, then
-	 * its explicit ones.
-	 */
+
 	private void runShadowComposites(VkCommandBuffer cmd, MemoryStack stack) {
 		this.shadowFlips.getOrDefault("shadowcomp_pre", Map.of()).forEach((index, flip) -> {
 			if (flip) this.shadow.flip(index);
 		});
 		VulkanImage screen = screen();
 		for (String name : this.shadowCompositeOrder) {
-			// Sized off the screen, not the map (ShadowCompositeRenderer.renderAll). A slot may hold computes alone.
+
 			try (MemoryStack frame = stack.push()) {
 				dispatch(cmd, frame, this.computes.shadowComposite(name), null, screen.width, screen.height);
 			}
@@ -1729,7 +1624,7 @@ public final class PackRenderer implements AutoCloseable {
 			}
 			Map<Integer, Boolean> flips = this.shadowFlips.getOrDefault(name, Map.of());
 			for (int index : writes) if (flips.get(index) != Boolean.FALSE) this.shadow.flip(index);
-			// Iris applies explicit true flips after the implicit output flips, including duplicates.
+
 			flips.forEach((index, flip) -> { if (flip) this.shadow.flip(index); });
 		}
 	}
@@ -1824,11 +1719,7 @@ public final class PackRenderer implements AutoCloseable {
 		PipelineCache.saveWhenQuiet();
 	}
 
-	/**
-	 * The next frame reads the main half of everything again, so what the frame ended on in the alternate one
-	 * and is kept between frames comes back here, as in Iris's final pass. Without it a pack's history starts
-	 * every frame from its clear: temporal anti-aliasing has nothing to blend with and its noise stays on screen.
-	 */
+
 	private void swapBack(VkCommandBuffer cmd, MemoryStack stack) {
 		for (int index : this.chain.chain().swapBack()) {
 			PackTargets.Target target = this.targets.target(index);
@@ -1870,11 +1761,7 @@ public final class PackRenderer implements AutoCloseable {
 		dumping = dump;
 	}
 
-	/**
-	 * A pack with no program for the world's terrain (a colour grade, say) leaves all of it to VulkanMod,
-	 * so what is on the screen's target is the picture its passes are meant to work on. Into the half the
-	 * next pass reads. Depth is not brought along: VulkanMod's may be of another format.
-	 */
+
 	private void seedFromGame(VkCommandBuffer cmd, MemoryStack stack, VulkanImage screen) {
 		if (this.terrainPipelines.containsKey(TerrainPass.SOLID) || this.terrainPipelines.containsKey(TerrainPass.CUTOUT)) return;
 		ChainPlan plan = this.chain.chain();
@@ -1892,9 +1779,8 @@ public final class PackRenderer implements AutoCloseable {
 		TargetDirectives directives = this.chain.targets().directives();
 		VkImageSubresourceRange.Buffer colourRange = VkImageSubresourceRange.calloc(1, stack)
 				.aspectMask(VK_IMAGE_ASPECT_COLOR_BIT).levelCount(VK_REMAINING_MIP_LEVELS).layerCount(VK_REMAINING_ARRAY_LAYERS);
-		// A target that keeps its contents between frames still starts from something defined. Iris clears
-		// everything the first time (ClearPassCreator, fullClear), and a history buffer read uninitialised
-		// would carry what it found for as long as the pack blends it into itself.
+
+
 		boolean fresh = this.targetsFresh;
 		this.targetsFresh = false;
 		for (PackTargets.Target target : this.targets.all()) {
@@ -1936,7 +1822,7 @@ public final class PackRenderer implements AutoCloseable {
 				VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, region);
 	}
 
-	/** No {@code final}: the plan's last written target goes to the screen. */
+
 	private void present(VkCommandBuffer cmd, MemoryStack stack, VulkanImage screen) {
 		ChainPlan.Attachment attachment = this.chain.chain().present().orElse(null);
 		PackTargets.Target target = this.targets.target(attachment == null ? 0 : attachment.target());
@@ -1944,7 +1830,7 @@ public final class PackRenderer implements AutoCloseable {
 		blit(cmd, stack, attachment == null ? target.main() : target.image(attachment.side()), screen);
 	}
 
-	/** A copy turned over: the swapchain's row 0 is the top, the pack's targets' the bottom. */
+
 	private static void blit(VkCommandBuffer cmd, MemoryStack stack, VulkanImage from, VulkanImage to) {
 		from.transitionImageLayout(stack, cmd, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 		to.transitionImageLayout(stack, cmd, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
@@ -1959,10 +1845,7 @@ public final class PackRenderer implements AutoCloseable {
 				VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, region, VK_FILTER_NEAREST);
 	}
 
-	/**
-	 * Fills the mip chain of each target this pass asked for ({@code colortexNMipmapEnabled}), on the
-	 * half it is about to read, as Iris does before the pass.
-	 */
+
 	private void generateMips(VkCommandBuffer cmd, MemoryStack stack, ChainPlan.Pass pass, PackProgram.Loaded loaded) {
 		Set<Integer> asked = this.chain.targets().directives().mipmapRequests().get(pass.program());
 		if (asked == null || asked.isEmpty()) return;
@@ -2055,7 +1938,7 @@ public final class PackRenderer implements AutoCloseable {
 		vkCmdEndRenderPass(cmd);
 	}
 
-	/** {@code scale.<program> = scale [x y]}, as Iris reads it ({@code ViewportData}). */
+
 	private void applyViewport(VkCommandBuffer cmd, MemoryStack stack, String name, int width, int height) {
 		String declared = this.viewportScales.get(name);
 		if (declared == null) return;
@@ -2073,7 +1956,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** The swapchain is shown row 0 first; the pack's targets keep row 0 at the bottom. */
+
 	static void beginPass(VkCommandBuffer cmd, MemoryStack stack, long renderPass, long framebuffer,
 			int width, int height, boolean toScreen) {
 		VkRenderPassBeginInfo begin = VkRenderPassBeginInfo.calloc(stack).sType$Default()
@@ -2089,11 +1972,7 @@ public final class PackRenderer implements AutoCloseable {
 		vkCmdSetScissor(cmd, 0, scissor);
 	}
 
-	/**
-	 * @param attachedDepth the depth image the draw that binds this set has attached, or null
-	 * @param draw          for a mesh draw, what its blocks are written from; null where the caller has set
-	 *                      the pass's values itself
-	 */
+
 	private void writeDescriptors(MemoryStack stack, long set, PackPipeline pipeline, PackProgram.Loaded loaded,
 			UniformBlock block, List<VulkanImage> outputs, VulkanImage attachedDepth, GameImages game, DrawKey draw) {
 		VkWriteDescriptorSet.Buffer writes = describe(stack, pipeline, loaded, block, outputs, attachedDepth, game, draw, null);
@@ -2101,12 +1980,7 @@ public final class PackRenderer implements AutoCloseable {
 		vkUpdateDescriptorSets(Vk.device(), writes, null);
 	}
 
-	/**
-	 * The set of a mesh draw. Many draws of a frame bind the very same things: one atlas, one light map, the blocks
-	 * of one {@link DrawKey}, the pack's targets as they stand. Such a draw binds the set the first of them wrote
-	 * where it used to allocate and write one of its own. What a set holds is all there is to it, so two that hold
-	 * the same are one; the layouts its images have to be in are still seen to for every draw.
-	 */
+
 	private long meshSet(MemoryStack stack, PackPipeline pipeline, PackProgram.Loaded loaded, UniformBlock block,
 			List<VulkanImage> outputs, VulkanImage attachedDepth, GameImages game, DrawKey draw) {
 		if (!LeanFrame.ENABLED) {
@@ -2130,7 +2004,7 @@ public final class PackRenderer implements AutoCloseable {
 		return set;
 	}
 
-	/** What a descriptor set holds, binding by binding: three numbers each, after the layout it was allocated for. */
+
 	private static final class SetContents {
 		private long[] values = new long[1 + 3 * 48];
 		private int length;
@@ -2167,18 +2041,13 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/**
-	 * Everything a set of this pipeline is written with, the set itself left open, and the layouts its images have
-	 * to be in seen to.
-	 *
-	 * @param contents where to note what the set holds, or null
-	 */
+
 	private VkWriteDescriptorSet.Buffer describe(MemoryStack stack, PackPipeline pipeline, PackProgram.Loaded loaded,
 			UniformBlock block, List<VulkanImage> outputs, VulkanImage attachedDepth, GameImages game, DrawKey draw,
 			SetContents contents) {
 		VkCommandBuffer cmd = Renderer.getCommandBuffer();
 		VkWriteDescriptorSet.Buffer writes = VkWriteDescriptorSet.calloc(pipeline.slots.size(), stack);
-		// Only for a program that touches storage: this stops the whole GPU, and it would be once per draw.
+
 		if (pipeline.touchesStorage()) {
 			PackStorage.barrier(cmd, stack);
 		}
@@ -2251,7 +2120,7 @@ public final class PackRenderer implements AutoCloseable {
 		return writes;
 	}
 
-	/** Noughts for a block this mod has nothing to write to: every draw of a frame reads the same ones. */
+
 	private FrameArena.Slice zeroBlock() {
 		if (LeanFrame.ENABLED && this.zeroBlock != null) return this.zeroBlock;
 		FrameArena.Slice slice = this.ubo.allocate(256);
@@ -2260,12 +2129,12 @@ public final class PackRenderer implements AutoCloseable {
 		return slice;
 	}
 
-	/** The pack's block: written once for all the draws of a frame that agree on what it reads per draw. */
+
 	private FrameArena.Slice globals(UniformBlock block, DrawKey draw) {
 		if (draw == null) return writeGlobals(block);
 		return this.drawGlobals.computeIfAbsent(new GlobalsKey(block, draw), key -> {
-			// What is drawn under the level's own projection has the bob split out of it like the level, and only that:
-			// the hand and the light have projections of their own.
+
+
 			boolean level = draw.projection().equals(LevelCapture.projection());
 			this.values.modelView(draw.modelView(), level ? LevelCapture.bob() : IDENTITY);
 			this.values.projection(level ? LevelCapture.cleanProjection() : draw.projection());
@@ -2282,7 +2151,7 @@ public final class PackRenderer implements AutoCloseable {
 		return slice;
 	}
 
-	/** {@code GameTransforms.BLOCK}: the model view, the modulator, a model offset of nought, the texture matrix. */
+
 	private FrameArena.Slice writeTransforms(DrawKey draw) {
 		FrameArena.Slice slice = this.ubo.allocate(160);
 		Matrix4fc modelView = draw == null ? RenderSystem.getModelViewMatrix() : draw.modelView();
@@ -2305,10 +2174,7 @@ public final class PackRenderer implements AutoCloseable {
 		return shadowColour < 0 ? null : this.shadow.sampledColour(shadowColour);
 	}
 
-	/**
-	 * The half a name reads. A compute's own name is in no step of the schedule, so its plan answers main for
-	 * everything, and Iris binds it on the halves of the pass it hangs off.
-	 */
+
 	private TargetSchedule.Side side(SamplerPlan.Binding binding) {
 		return this.dispatchStep != null ? this.dispatchStep.read(binding.index()) : binding.side();
 	}
@@ -2316,11 +2182,11 @@ public final class PackRenderer implements AutoCloseable {
 	private VulkanImage sampled(PackPipeline.Slot slot, PackProgram.Loaded loaded, List<VulkanImage> outputs,
 			VulkanImage attachedDepth, GameImages game) {
 		VulkanImage image = sampledByName(slot.name(), loaded, outputs, attachedDepth, game);
-		// A lookup compiled to a depth-reference sample needs a depth map to compare against.
+
 		if (slot.depth() && image != this.shadow.depth() && image != this.shadow.depthNoTranslucent()) {
 			image = this.shadow.depth() == attachedDepth ? this.shadow.depthNoTranslucent() : this.shadow.depth();
 		}
-		// A view of another shape is undefined, and what stands in for a name not served is 2D.
+
 		int wanted = slot.dim() == 0 ? 1 : slot.dim() == 2 ? 3 : 2;
 		int shape = image instanceof PackImage pack ? pack.dimensions() : 2;
 		return wanted == shape ? image : this.textureImages.blank(wanted);
@@ -2347,7 +2213,7 @@ public final class PackRenderer implements AutoCloseable {
 						VulkanImage image = target.image(side(binding));
 						if (!outputs.contains(image)) return image;
 						if (this.warned.add("feedback:" + loaded.path() + ":" + sampler)) {
-							// Packs declare every colortex in a shared file, so this is mostly a name nothing reads.
+
 							OpalCompat.LOGGER.debug("[pack] {} reads {} from the half it writes", loaded.path(), sampler);
 						}
 					}
@@ -2358,12 +2224,12 @@ public final class PackRenderer implements AutoCloseable {
 						case "depthtex2" -> this.depthNoHand;
 						default -> this.depth;
 					};
-					// GL lets a draw read the depth it is writing; here that is a layout the image is not in.
+
 					return image == attachedDepth ? this.depthNoTranslucent : image;
 				}
 				case DISTANT_DEPTH -> {
 					VulkanImage image = SamplerPlan.distantWithoutWater(sampler) ? this.distantDepthNoWater : this.distantDepth;
-					// One drawing into it reads the other; with no far terrain at all the name reads the far plane.
+
 					if (image != null) return image == attachedDepth ? this.distantDepthNoWater : image;
 				}
 				case NOISE -> {
@@ -2397,7 +2263,7 @@ public final class PackRenderer implements AutoCloseable {
 		}
 	}
 
-	/** From this frame's pools, adding one when they run out: how many draws a level makes is not known. */
+
 	private long allocateSet(MemoryStack stack, long layout) {
 		LongBuffer handle = stack.mallocLong(1);
 		while (true) {
@@ -2454,7 +2320,7 @@ public final class PackRenderer implements AutoCloseable {
 		this.distantDepthNoWater = null;
 	}
 
-	/** Everything this pack made, whichever part of it the constructor got to. */
+
 	@Override
 	public void close() {
 		if (this.storage != null) this.storage.close();

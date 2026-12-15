@@ -7,14 +7,10 @@ import org.lwjgl.opengl.GL46C;
 
 import java.util.List;
 
-/**
- * Image and sampler units for Opal's custom images, handed out for the program in use each time it is bound, which is what
- * Iris does too: the limit of the hardware is on what one program uses, not on what a pack declares. Opal calls this right
- * after it makes a program current, for every draw state, so a unit another program used last is simply bound again.
- */
+
 public final class CustomImageUnits {
 
-	/** What Opal leaves free: its first seven images have the sampler units 20 to 26, custom textures go up to 39. */
+
 	private static final int OPAL_SAMPLER_UNIT = 20;
 	private static final int OPAL_SAMPLER_UNITS = 7;
 	private static final int MORE_SAMPLER_UNIT = 40;
@@ -26,7 +22,7 @@ public final class CustomImageUnits {
 	private CustomImageUnits() {
 	}
 
-	/** Read from a record of Opal's; see {@code OpalImageMixin}. */
+
 	public interface Image {
 		String opalcompat$uniform();
 
@@ -39,7 +35,7 @@ public final class CustomImageUnits {
 		int opalcompat$format();
 	}
 
-	/** New pack, new programs; their ids may be the old ones. */
+
 	public static void forget() {
 		LOCATIONS.clear();
 		warned = false;

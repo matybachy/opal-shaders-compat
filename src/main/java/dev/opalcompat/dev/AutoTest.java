@@ -44,28 +44,19 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Unattended test run for development: opens a fixed world, runs a script, and quits the game. Without a script it
- * waits until the terrain has been built, writes a screenshot and a result file.
- * <p>
- * Enabled with {@code -Dopalcompat.autotest=true}. Properties: {@code opalcompat.autotest.frames} (frames to render before
- * the picture counts as settled), {@code opalcompat.autotest.out} (output directory), {@code opalcompat.autotest.camera}
- * ({@code x,z,yaw,pitch,heightAboveGround}), {@code opalcompat.autotest.time} (world time),
- * {@code opalcompat.autotest.timeout} (seconds) and {@code opalcompat.autotest.script} (a file of the lines {@link #run}
- * reads, one a line, {@code #} for a comment).
- */
+
 public final class AutoTest {
 
 	public static final boolean ENABLED = Boolean.getBoolean("opalcompat.autotest");
 	private static final List<String> DEFAULT_SCRIPT = List.of("settle", "shot screenshot", "quit");
 	public static final AutoTest INSTANCE = new AutoTest();
 
-	/** Frames VulkanMod Reforged has presented, counted by {@code RendererMixin}. */
+
 	public static volatile long presentedFrames;
 
 	private static final String WORLD = "opalcompat-autotest";
 	private static final long SEED = 20261027L;
-	/** Ticks the chunk builder must stay idle before the picture counts as settled. */
+
 	private static final int IDLE_TICKS = 40;
 
 	private enum State { START, LOADING, RUNNING, DONE }
@@ -141,14 +132,14 @@ public final class AutoTest {
 	}
 
 	private void advance(Minecraft mc) {
-		// A screen the script did not ask for is someone at the window; it would be in every picture from here on.
+
 		if (mc.screen != null && !this.scriptScreen) mc.setScreen(null);
 		if (this.settling) {
 			this.settleTicks++;
 			boolean busy = WorldRenderer.getInstance().hasPendingSectionWork();
 			this.idleTicks = busy ? 0 : this.idleTicks + 1;
 			boolean settled = presentedFrames - this.settleStartFrame >= this.frames && this.idleTicks >= IDLE_TICKS;
-			// Give up waiting for an idle builder after a while, but still go on.
+
 			if (settled || this.settleTicks > 20 * 60) {
 				if (!settled) this.notes.add("chunk builder never went idle");
 				this.settling = false;
@@ -179,7 +170,7 @@ public final class AutoTest {
 		}
 	}
 
-	/** One line of a script. */
+
 	private void run(Minecraft mc, String line) throws IOException {
 		int space = line.indexOf(' ');
 		String word = space < 0 ? line : line.substring(0, space);
@@ -189,7 +180,7 @@ public final class AutoTest {
 			case "quit" -> {
 				this.script.clear();
 			}
-			// A command on the integrated server, as an operator.
+
 			case "cmd" -> {
 				IntegratedServer server = mc.getSingleplayerServer();
 				server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), rest));
@@ -201,12 +192,12 @@ public final class AutoTest {
 				this.idleTicks = 0;
 				this.settleStartFrame = presentedFrames;
 			}
-			// Screenshot after the frames that are on their way, so that what the last line did has reached it.
+
 			case "shot" -> {
 				this.shotName = rest;
 				this.shotFrames = 3;
 			}
-			// Every render target of the pack as PNG, next to the screenshots.
+
 			case "dump" -> PackRenderer.requestDump(this.out.resolve(rest).toString());
 			case "fps" -> {
 				this.fpsName = args[0];
@@ -239,14 +230,14 @@ public final class AutoTest {
 				default -> newScreen(mc, rest);
 				});
 			}
-			// A left click in GUI coordinates, or on the first widget whose text holds the words.
+
 			case "click" -> click(mc, Double.parseDouble(args[0]), Double.parseDouble(args[1]), args.length > 2 ? Integer.parseInt(args[2]) : 0);
 			case "press" -> {
 				AbstractWidget widget = find(mc.screen.children(), rest);
 				if (widget == null) throw new IllegalArgumentException("No widget says " + rest);
 				click(mc, widget.getX() + widget.getWidth() / 2.0, widget.getY() + widget.getHeight() / 2.0, 0);
 			}
-			// An upload to a texture with no image yet, what Steam 'n' Rails does while the game loads.
+
 			case "emptyupload" -> {
 				int id = TextureUtil.generateTextureId();
 				GlStateManager._bindTexture(id);
@@ -256,12 +247,12 @@ public final class AutoTest {
 				TextureUtil.releaseTextureId(id);
 				this.notes.add("empty upload passed");
 			}
-			// What shows for a frame or three and is gone: BlinkProbe.
+
 			case "probe" -> {
 				if (rest.equals("stop")) this.notes.add(BlinkProbe.stop());
 				else BlinkProbe.start(this.out);
 			}
-			// A key held down until "hold none", and the camera turned this many degrees a tick.
+
 			case "hold" -> this.held = rest.equals("none") ? null : key(mc, rest);
 			case "turn" -> this.turnPerTick = Float.parseFloat(rest);
 			case "bob" -> mc.options.bobView().set(Boolean.parseBoolean(rest));
@@ -269,7 +260,7 @@ public final class AutoTest {
 				mc.player.getAbilities().flying = Boolean.parseBoolean(rest);
 				mc.player.onUpdateAbilities();
 			}
-			// The player moved this many blocks a tick along x: slow enough that nothing on the screen moves to speak of.
+
 			case "drift" -> this.driftPerTick = Double.parseDouble(rest);
 			case "note" -> this.notes.add(rest);
 			case "error" -> this.notes.add("last error: " + PackRenderer.lastError().orElse("none"));
@@ -290,7 +281,7 @@ public final class AutoTest {
 
 	private void moveCamera(Minecraft mc) {
 		if (mc.player == null) return;
-		// Someone at the window would move the camera; the script is what is measured.
+
 		if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();
 		if (this.lastHeld != null && this.lastHeld != this.held) this.lastHeld.setDown(false);
 		if (this.held != null) this.held.setDown(true);
@@ -299,7 +290,7 @@ public final class AutoTest {
 		if (this.driftPerTick != 0.0) mc.player.setPos(mc.player.getX() + this.driftPerTick, mc.player.getY(), mc.player.getZ());
 	}
 
-	/** Another mod's screen, by the name of its class. */
+
 	private static net.minecraft.client.gui.screens.Screen newScreen(Minecraft mc, String name) {
 		try {
 			return (net.minecraft.client.gui.screens.Screen) Class.forName(name)
@@ -381,7 +372,7 @@ public final class AutoTest {
 				WorldPresets::createNormalWorldDimensions, mc.screen);
 	}
 
-	/** Runs on the server thread: fixed time, weather and camera. */
+
 	private void setUpWorld(IntegratedServer server) {
 		ServerLevel level = server.overworld();
 		int x = (int) this.camera[0];

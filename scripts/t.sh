@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-# Build the jar, put it into a test instance, run it. Usage: scripts/t.sh INSTANCE [instance.py run options]
+
+
 cd "$(dirname "$0")/.." || exit 1
 export JAVA_HOME="/c/Program Files/Zulu/zulu-21"
 NAME="$1"

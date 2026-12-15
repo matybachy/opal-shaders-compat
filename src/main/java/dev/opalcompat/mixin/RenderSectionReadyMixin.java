@@ -8,7 +8,7 @@ import net.vulkanmod.render.chunk.RenderSection;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A section is built where vanilla would build it, not only where VulkanMod Reforged's map says so: {@link ChunkReadiness}. */
+
 @Mixin(value = RenderSection.class, remap = false)
 public abstract class RenderSectionReadyMixin {
 

@@ -8,11 +8,7 @@ import net.vulkanmod.compat.render.GuiItemRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
-/**
- * For GUI items what {@link GuiEntityDeferredStateMixin} is for GUI entities: whether a draw left render state to put
- * back is answered from a field on the render thread, and VulkanMod Reforged's thread-local is asked only while the
- * field says there may be something in it.
- */
+
 @Mixin(value = GuiItemRenderState.class, remap = false)
 public abstract class GuiItemDeferredStateMixin {
 

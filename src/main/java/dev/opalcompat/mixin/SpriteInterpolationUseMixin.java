@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Nor is the frame between two frames worked out for it, which is the costlier half: {@link AnimatedSprites}. */
+
 @Mixin(targets = "net.minecraft.client.renderer.texture.SpriteContents$InterpolationData", priority = 1100)
 public abstract class SpriteInterpolationUseMixin {
 

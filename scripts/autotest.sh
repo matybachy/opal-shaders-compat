@@ -1,7 +1,6 @@
-#!/usr/bin/env bash
-# Unattended test run: builds, starts the client in autotest mode, and prints a summary.
-# Usage: scripts/autotest.sh [pack-name] [extra gradle args...]
-# Outputs in run/autotest/: screenshot.png, result.txt, latest.log, validation.log
+
+
+
 set -u
 cd "$(dirname "$0")/.."
 
@@ -23,7 +22,7 @@ echo "--- result.txt"
 cat "$OUT/result.txt" 2>/dev/null || echo "(missing)"
 VLOG="$OUT/validation.log"
 echo "--- validation: $(grep -c 'Validation Error' "$VLOG" 2>/dev/null) errors, $(grep -c 'Validation Warning' "$VLOG" 2>/dev/null) warnings"
-# Known VulkanMod Reforged baseline (see PORTING.md): vkQueueSubmit-pSignalSemaphores-00067, vkDestroyDevice-device-05137
+
 grep -oE 'VUID-[A-Za-z0-9_-]+' "$VLOG" 2>/dev/null | sort | uniq -c | sort -rn | head -15
 echo "--- log errors"
 grep -E '\[[^]]*/(ERROR|FATAL)\]|Exception|OpalCompat' "$OUT/latest.log" 2>/dev/null | grep -v 'mixin/\]: Error loading' | cut -c1-400 | head -60

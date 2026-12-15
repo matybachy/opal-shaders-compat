@@ -11,21 +11,10 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 
-/**
- * Far terrain uploaded on the render thread, and how much of a frame DH's render thread tasks may take.
- * <p>
- * Most uploads no longer come here: {@link LodTransfer} copies them from DH's own threads. What still does is what DH
- * queues from the render thread itself, and everything where the transfer queue cannot be used.
- * <p>
- * DH allows its render thread tasks half of a frame at the frame limit, 1.5 ms at an unlimited 260, and stops once the
- * next task might not fit. VulkanMod's {@code VertexBuffer.copyToVertexBuffer} submits to the transfer queue for every
- * buffer, so that came to about one task a frame. Here one frame's copies go in one submission to the graphics queue,
- * ahead of the frame that draws them, the way VulkanMod's own chunks do ({@code UploadManager}), and the tasks have a
- * budget of their own.
- */
+
 public final class LodUploads {
 
-	/** A few milliseconds of a frame; only spent while there is something waiting. */
+
 	private static final long BUDGET_NANOS = TimeUnit.MILLISECONDS.toNanos(5);
 	private static final long LOG_EVERY_NANOS = TimeUnit.SECONDS.toNanos(10);
 
@@ -40,7 +29,7 @@ public final class LodUploads {
 	private LodUploads() {
 	}
 
-	/** Whether DH's tasks run now. It asks from its shadow stage as well, and a frame has one budget. */
+
 	public static boolean tasksRunHere() {
 		return !VkDhBridge.shadowPass();
 	}
@@ -53,7 +42,7 @@ public final class LodUploads {
 		batching = true;
 	}
 
-	/** Before anything of this frame's is submitted, so what was just uploaded can be drawn in it. */
+
 	public static void end() {
 		batching = false;
 		if (recorded) {
@@ -78,15 +67,15 @@ public final class LodUploads {
 		if (fromThreads) FROM_THREADS.increment();
 	}
 
-	/** On the render thread. */
+
 	static void copy(Buffer to, int size, ByteBuffer data) {
 		counted(size, false);
 		if (batching) {
 			UploadManager.INSTANCE.recordUpload(to, 0, size, data);
 			recorded = true;
 		} else {
-			// DH's timer runs them outside a frame when no frame asks, as on a screen with no level. That frame's
-			// staging buffer is about to be reset, so the copy is finished here.
+
+
 			StagingBuffer staging = Vulkan.getStagingBuffer();
 			staging.copyBuffer(size, data);
 			DeviceManager.getTransferQueue().uploadBufferImmediate(staging.getId(), staging.getOffset(), to.getId(), 0, size);

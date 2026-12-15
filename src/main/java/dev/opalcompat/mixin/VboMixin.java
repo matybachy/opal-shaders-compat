@@ -9,11 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * The sky's and the clouds' buffers, and any other a mod draws in the level. Hooked here and not on the
- * game's {@code VertexBuffer}: VulkanMod's {@code VertexBufferM} cancels {@code upload},
- * {@code drawWithShader} and {@code close} at HEAD, and a later injector at HEAD never runs.
- */
+
 @Mixin(value = VBO.class, remap = false)
 public abstract class VboMixin {
 

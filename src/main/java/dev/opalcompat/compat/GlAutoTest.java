@@ -39,10 +39,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * The test run of {@code AutoTest} for a game without VulkanMod Reforged, that is with Opal on OpenGL: the same properties, the
- * same world and the same script lines where they mean anything there. Only in test instances, off by default.
- */
+
 public final class GlAutoTest {
 
 	public static final boolean ENABLED = Boolean.getBoolean("opalcompat.autotest") && !Mods.VULKAN;

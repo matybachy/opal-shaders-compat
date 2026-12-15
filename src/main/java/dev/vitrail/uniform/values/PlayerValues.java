@@ -1,24 +1,12 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/values/PlayerValues.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.values;
 
 import dev.vitrail.uniform.UniformCatalog;
 import dev.vitrail.uniform.UniformShape;
 
-/**
- * The player: where they are looking, what is happening to them, and the flags a pack branches on.
- * <p>
- * The flags are the clearest case of the rule that runs through this package: the type the pack
- * declared decides what is written. Mellow declares {@code hideGUI} a bool and Bliss declares the
- * same name an int, and both are served, because the value is registered once under the shape the
- * engine holds it in and converted at the member.
- * <p>
- * Two things here look like mistakes and are not. Health, hunger, air and armour are <b>ratios</b>
- * while their {@code max*} partners are absolutes, which is what Iris publishes and therefore what
- * a pack divides by; and six of them answer -1 rather than 0 outside survival, because a pack that
- * tests for "not applicable" by looking for a negative number would otherwise see a dying player.
- */
+
 public final class PlayerValues {
 
 	private static final FrameSmoothed EYE_BLOCK = new FrameSmoothed();
@@ -43,18 +31,15 @@ public final class PlayerValues {
 
 		builder.add("eyeBrightness", UniformShape.IVEC2,
 				(world, out) -> out.set(world.eyeBrightnessBlock(), world.eyeBrightnessSky()));
-		// Truncated to an integer after the smoothing and not before, which is what makes the
-		// value climb one step at a time on the way out of a cave instead of snapping.
+
+
 		builder.add("eyeBrightnessSmooth", UniformShape.IVEC2, (world, out) -> {
 			float halfLife = world.eyeBrightnessHalfLife();
 			out.set((int) EYE_BLOCK.get(world, world.eyeBrightnessBlock(), halfLife, halfLife),
 					(int) EYE_SKY.get(world, world.eyeBrightnessSky(), halfLife, halfLife));
 		});
 
-		// is_sneaking and nothing else. isSneaking is not an engine value: it is Body Camera's one
-		// custom uniform, if(is_sneaking, 1.0, 0.0), and a pack's declaration that shadows an
-		// engine name is refused. Answering it here would take the pack's only declaration away
-		// from it to hand back the same number under a shape it did not ask for.
+
 		builder.add("is_sneaking", UniformShape.INT, (world, out) -> out.set(world.sneaking()));
 		builder.add("is_sprinting", UniformShape.INT, (world, out) -> out.set(world.sprinting()));
 		builder.add("is_hurt", UniformShape.INT, (world, out) -> out.set(world.hurt()));

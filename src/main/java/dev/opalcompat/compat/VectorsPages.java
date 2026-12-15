@@ -21,11 +21,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Vectors' settings as pages of VulkanMod Reforged's screen. Only what does something on Vulkan: terrain batching, the chunk
- * queue and its workers belong to the OpenGL terrain renderer. The words are Vectors' own, the ranges those of its screen, and
- * the rest of it (graphs, benchmarks, themes) is a button away.
- */
+
 final class VectorsPages {
 
 	private static final String[] PROFILES = {"performance", "balanced", "precision", "quality", "custom"};

@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/glsl/GeometryFold.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.glsl;
 
 import java.util.ArrayList;
@@ -13,101 +13,37 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Folds a geometry stage that only hands each corner of its triangle on into the fragment stage
- * after it, for a device that cannot run a geometry stage at all.
- * <p>
- * Vulkan makes {@code geometryShader} an optional feature and Metal has no such stage, so on a Mac
- * every program shipping a {@code .gsh} was set aside and drawn by the game. What iterationT writes
- * there needs no third stage: its terrain copies each of the three corners from the {@code v_} names
- * its vertex stage writes onto the names its fragment stage reads. Such a stage is taken out of the
- * pipeline, the fragment stage declares the vertex stage's names as its inputs, and the names it read
- * are filled from them at the head of its {@code main}. The picture is the same one: a varying copied
- * corner by corner and interpolated after the copy is that varying interpolated.
- * <p>
- * <strong>The shape is read strictly, and any stage that does something else is refused</strong>,
- * which is what it was before: triangles in, a strip of three vertices out, and a
- * {@code main} made of one loop over the three corners whose body writes {@code gl_Position} and each
- * output from the same corner of one input, then {@code EmitVertex}, then {@code EndPrimitive}.
- * Bliss spells the same loop three ways more, and each is read as that shape: the counter declared
- * on a line of its own ahead of the loop, the corner's position held in a local it hands on
- * unchanged, and every varying handed on under the name it came in by once its interface blocks
- * are flattened, which the fragment stage then reads as it stands.
- * The text read is the stage after the preprocessor, which {@code render/GeometryStage} runs first,
- * so a branch the settings do not take is not there to be matched.
- * <p>
- * <strong>One value worked out from the whole triangle is served, because a pixel can answer
- * it.</strong> iterationT sizes the texture of a block face before its loop, as the largest change of
- * the texture coordinate per unit of view space length over the triangle's three edges, rounds that
- * to a power of two, and hands it on flat ({@code Lib/Programs/Gbuffers/Terrain_GS.glsl:36-45}). Its
- * fragment stage reads it as the size of one sprite of the atlas, to keep its anisotropic taps inside
- * the sprite and to pick their level ({@code Terrain_FS.glsl:57-74}), so a value that differed would
- * be taps read from the neighbouring sprite. The fragment stage has the same quantity from its
- * screen space derivatives: both varyings are affine over one triangle, so what the pixel step moves
- * the first by is its gradient against the second applied to what it moves the second by, exactly and
- * not to first order, and the length of that gradient is the largest change over any direction of the
- * plane. The edges reach that largest change wherever one of them runs along the gradient, which a
- * block face always has: each triangle of a quad carries the two edges its sprite is laid along. On a
- * triangle with no such edge the pixel's answer is the larger of the two, and the rounding to a power
- * of two absorbs the difference except near the half way point between two powers. A triangle seen
- * exactly edge on has no gradient to speak of, and is guarded against a division by nought rather
- * than answered. Only that one form is served: a triangle-wide value written any other way is
- * refused, as iterationT's sky is, which tells the moon from the sun by the spread of the texture
- * coordinates over the whole quad, and no pixel can see a spread.
- * <p>
- * <strong>What the fragment stage works out there has to mean what it meant in the stage.</strong>
- * The two varyings of a rate are interpolated plainly, as the fragment stage declares them where
- * it reads them: a flat one has no derivative, a noperspective one is not affine over the triangle
- * alongside a plain one, and a centroid one is sampled away from where its derivative is taken. A
- * statement before the loop reads only rates, outputs already worked out, built-in functions and
- * uniforms other than textures that the fragment stage declares under the same name and type, a
- * texture being read at its base level in the geometry stage and at a level of the pixel's
- * choosing in the fragment stage. Its text is carried over as written: a name only the geometry
- * stage declares would not compile in the fragment stage, or would read that stage's own symbol
- * of the same name without a word.
- * <p>
- * No Minecraft class is named here, so the fold runs off game against the corpus like the rest of
- * the translation.
- */
+
 public final class GeometryFold {
 
-	/** The helper the fold writes into the fragment stage, overloaded per pair of types it needs. */
+
 	private static final String RATE = "ofEdgeRate";
 
-	/** The names the helper spells, which the fragment stage must not already use for a macro. */
+
 	private static final List<String> RATE_NAMES =
 			List.of(RATE, "ofAx", "ofAy", "ofBx", "ofBy", "ofXx", "ofXy", "ofYy");
 
-	/** What may stand in front of a varying's storage qualifier. */
+
 	private static final Set<String> QUALIFIERS = Set.of("flat", "smooth", "noperspective",
 			"centroid", "highp", "mediump", "lowp");
 
-	/** The types the changing varying of a rate may have. */
+
 	private static final Set<String> RATE_OF = Set.of("float", "vec2", "vec3", "vec4");
 
-	/** The types the varying a rate is measured against may have, which has to span a plane. */
+
 	private static final Set<String> RATE_OVER = Set.of("vec2", "vec3", "vec4");
 
-	/**
-	 * The tokens of one edge term, {@code abs(A[a] - A[b]) / distance(B[a], B[b])}, with null where a
-	 * name or a corner stands.
-	 */
+
 	private static final String[] EDGE = {"abs", "(", null, "[", null, "]", "-", null, "[", null, "]",
 		")", "/", "distance", "(", null, "[", null, "]", ",", null, "[", null, "]", ")"};
 
-	/** {@code max(max(edge, edge), edge)}, counted in tokens. */
+
 	private static final int RATE_TOKENS = 4 + 3 * EDGE.length + 4;
 
 	private GeometryFold() {
 	}
 
-	/**
-	 * What one fold answered: the fragment stage to compile in place of the two, or the clause saying
-	 * why the geometry stage cannot be folded. Exactly one of the two is null.
-	 *
-	 * @param fragment the rewritten fragment stage
-	 * @param refusal  what the stage does that the fold does not serve, worded to follow "the stage"
-	 */
+
 	public record Result(String fragment, String refusal) {
 
 		public static Result refused(String refusal) {
@@ -119,12 +55,7 @@ public final class GeometryFold {
 		}
 	}
 
-	/**
-	 * Folds a geometry stage into the fragment stage after it.
-	 *
-	 * @param geometry the geometry stage as the preprocessor left it, every directive settled
-	 * @param fragment the translated fragment stage, directives standing, as the pipeline compiles it
-	 */
+
 	public static Result fold(String geometry, String fragment) {
 		try {
 			return new Result(rewrite(new Stage(new Code(geometry)), new Code(fragment)), null);
@@ -133,7 +64,7 @@ public final class GeometryFold {
 		}
 	}
 
-	/** The one way out of a reading that meets something it does not serve. */
+
 	private static final class Refused extends Exception {
 
 		private Refused(String clause) {
@@ -141,40 +72,27 @@ public final class GeometryFold {
 		}
 	}
 
-	/** A varying of the geometry stage, with what was written in front of its storage qualifier. */
+
 	private record Varying(String type, List<String> qualifiers) {
 	}
 
-	/**
-	 * A local holding the largest change of one input per unit length of another over the triangle.
-	 *
-	 * @param type     the local's type, which is the changing input's
-	 * @param of       the input that changes
-	 * @param over     the input it is measured against
-	 * @param overType that input's type
-	 */
+
 	private record Rate(String type, String of, String over, String overType) {
 	}
 
-	/** One edge term of a rate, with the two corners it spans. */
+
 	private record Edge(String of, String over, int first, int second) {
 	}
 
-	/**
-	 * One statement at file scope, from its first token to the semicolon that ends it, or to the
-	 * closing brace of a function, whose opening brace {@code body} is. Minus one for a declaration.
-	 */
+
 	private record Statement(int start, int end, int body) {
 	}
 
-	/** A replacement of the significant tokens {@code from} to {@code to}, both included. */
+
 	private record Edit(int from, int to, String text) {
 	}
 
-	/**
-	 * The tokens of a text the compiler reads, each with where it stands in the whole stream: spaces,
-	 * comments and every token on a preprocessor line are stepped over, and kept for the join back.
-	 */
+
 	private static final class Code {
 
 		private final List<GlslLexer.Token> all;
@@ -209,7 +127,7 @@ public final class GeometryFold {
 					&& this.all.get(this.at.get(index)).kind() == GlslLexer.Kind.IDENTIFIER;
 		}
 
-		/** The index of the bracket closing the one at {@code open}, or minus one. */
+
 		private int closing(int open) {
 			String opening = text(open);
 			String close = switch (opening) {
@@ -233,7 +151,7 @@ public final class GeometryFold {
 			return -1;
 		}
 
-		/** The tokens {@code from} to {@code to}, the second excluded, joined by single spaces. */
+
 		private String join(int from, int to) {
 			StringBuilder text = new StringBuilder();
 			for (int index = from; index < to; index++) {
@@ -247,7 +165,7 @@ public final class GeometryFold {
 			return text.toString();
 		}
 
-		/** The tokens {@code from} to {@code to}, the second excluded, as they were written. */
+
 		private String source(int from, int to) {
 			StringBuilder text = new StringBuilder();
 			for (int index = this.at.get(from); index < this.at.get(to); index++) {
@@ -257,11 +175,7 @@ public final class GeometryFold {
 			return text.toString();
 		}
 
-		/**
-		 * The uniforms declared at file scope, by name to type: loose ones and the members of a block
-		 * without an instance name, each written as a bare type and name. Any other shape is left out,
-		 * so a read of it is refused.
-		 */
+
 		private Map<String, String> uniforms() throws Refused {
 			Map<String, String> uniforms = new HashMap<>();
 			for (Statement statement : fileScope()) {
@@ -301,11 +215,7 @@ public final class GeometryFold {
 			return uniforms;
 		}
 
-		/**
-		 * The statements at file scope. A brace after a closing parenthesis opens a function body and
-		 * ends the statement at its closing brace; any other brace is a block the statement goes on
-		 * past, a uniform block among them.
-		 */
+
 		private List<Statement> fileScope() throws Refused {
 			List<Statement> statements = new ArrayList<>();
 			int start = 0;
@@ -342,7 +252,7 @@ public final class GeometryFold {
 		}
 	}
 
-	/** The geometry stage, read into what the fold needs of it. */
+
 	private static final class Stage {
 
 		private final Code code;
@@ -351,38 +261,31 @@ public final class GeometryFold {
 
 		private final Map<String, Varying> outputs = new LinkedHashMap<>();
 
-		/** Each output the loop writes, to the input it copies. */
+
 		private final Map<String, String> copies = new LinkedHashMap<>();
 
-		/** Each output written before the loop, once for the whole triangle. */
+
 		private final Set<String> wide = new LinkedHashSet<>();
 
-		/** The locals holding a rate, by name. */
+
 		private final Map<String, Rate> rates = new LinkedHashMap<>();
 
-		/**
-		 * The corner counter where the stage declares it ahead of the loop, {@code int i;} and then
-		 * {@code for (i = 0; ...)}, which is how Bliss and the packs built on it write the loop.
-		 */
+
 		private String counter;
 
-		/**
-		 * The local the loop holds a corner's position in before handing it on,
-		 * {@code vec4 vertex = gl_in[i].gl_Position; ... gl_Position = vertex;}, where the stage
-		 * writes it that way. Eclipse does, leaving room for the jitters its shader grass adds.
-		 */
+
 		private String positionLocal;
 
-		/** What the fragment stage works out before anything else, in the order the stage wrote it. */
+
 		private final List<String> prologue = new ArrayList<>();
 
-		/** The stage's uniforms by name to type, which a statement before the loop may read. */
+
 		private final Map<String, String> uniforms;
 
-		/** The uniforms read before the loop, which the fragment stage has to declare alike. */
+
 		private final Map<String, String> reads = new LinkedHashMap<>();
 
-		/** The functions and structures the stage declares, which the fragment stage may lack. */
+
 		private final Set<String> declared = new HashSet<>();
 
 		private Stage(Code code) throws Refused {
@@ -453,7 +356,7 @@ public final class GeometryFold {
 			main(body, end);
 		}
 
-		/** The vertex count of an output layout, or minus one for anything but a triangle strip. */
+
 		private static int strip(String layout) {
 			boolean strip = false;
 			int vertices = -1;
@@ -471,11 +374,7 @@ public final class GeometryFold {
 			return strip ? vertices : -1;
 		}
 
-		/**
-		 * Records the name of a function or a structure a file scope statement declares: the name in
-		 * front of its first parenthesis when nothing is assigned or opened before it, or the name after
-		 * {@code struct}.
-		 */
+
 		private void declare(Statement statement) {
 			int start = statement.start();
 			if (this.code.is(start, "struct")) {
@@ -498,14 +397,14 @@ public final class GeometryFold {
 			}
 		}
 
-		/** Whether a varying is interpolated plainly, which a derivative of it assumes. */
+
 		private static boolean plain(Varying varying) {
 			List<String> qualifiers = varying.qualifiers();
 			return !qualifiers.contains("flat") && !qualifiers.contains("noperspective")
 					&& !qualifiers.contains("centroid");
 		}
 
-		/** Records an input or an output declared at file scope, and passes over everything else. */
+
 		private void varying(Statement statement) throws Refused {
 			int start = statement.start();
 			int end = statement.end();
@@ -555,7 +454,7 @@ public final class GeometryFold {
 			}
 		}
 
-		/** Reads the body of main, from the token after its brace to its closing brace. */
+
 		private void main(int body, int end) throws Refused {
 			int index = body;
 			while (!this.code.is(index, "for")) {
@@ -582,7 +481,7 @@ public final class GeometryFold {
 			}
 		}
 
-		/** The semicolon ending the statement at {@code from}, which may not open a block. */
+
 		private int statementEnd(int from, int end) throws Refused {
 			for (int index = from; index < end; index++) {
 				if (this.code.is(index, "(") || this.code.is(index, "[")) {
@@ -600,13 +499,9 @@ public final class GeometryFold {
 			throw new Refused("does more before its loop than work out a value for the whole triangle");
 		}
 
-		/**
-		 * One statement before the loop, which works out a value for the whole triangle: a local
-		 * holding a rate, or an output assigned from locals, from outputs already written this way and
-		 * from anything that is not a corner.
-		 */
+
 		private void before(int from, int semicolon) throws Refused {
-			// The counter of the loop that follows, declared without a value: it holds nothing yet.
+
 			if (this.counter == null && this.code.is(from, "int") && this.code.identifier(from + 1)
 					&& from + 2 == semicolon) {
 				this.counter = this.code.text(from + 1);
@@ -668,7 +563,7 @@ public final class GeometryFold {
 			this.prologue.add(this.code.source(from, semicolon) + ";");
 		}
 
-		/** The rate an expression computes, or null when it is not {@code max(max(edge, edge), edge)}. */
+
 		private Rate rate(int from, int to) {
 			if (to - from != RATE_TOKENS || !this.code.is(from, "max") || !this.code.is(from + 1, "(")
 					|| !this.code.is(from + 2, "max") || !this.code.is(from + 3, "(")) {
@@ -697,7 +592,7 @@ public final class GeometryFold {
 
 			Varying of = this.inputs.get(edges[0].of());
 			Varying over = this.inputs.get(edges[0].over());
-			// The three edges of the triangle, each once: corners 0 and 1, 0 and 2, 1 and 2.
+
 			int triangle = (1 << 1) | (1 << 2) | (1 << 5);
 			if (spanned != triangle || of == null || over == null || !plain(of) || !plain(over)
 					|| edges[0].of().equals(edges[0].over()) || !RATE_OF.contains(of.type())
@@ -708,7 +603,7 @@ public final class GeometryFold {
 			return new Rate(of.type(), edges[0].of(), edges[0].over(), over.type());
 		}
 
-		/** The edge term starting at {@code at}, or null. */
+
 		private Edge edge(int at) {
 			for (int index = 0; index < EDGE.length; index++) {
 				if (EDGE[index] != null && !this.code.is(at + index, EDGE[index])) {
@@ -745,11 +640,7 @@ public final class GeometryFold {
 			};
 		}
 
-		/**
-		 * The loop over the three corners, {@code for (int i = 0; i < 3; i++)}, or
-		 * {@code for (i = 0; i < 3; i++)} over a counter declared just before it, and the index of
-		 * the token after its closing brace.
-		 */
+
 		private int loop(int at, int end) throws Refused {
 			boolean declaredHere = this.code.is(at + 2, "int");
 			int first = declaredHere ? at + 3 : at + 2;
@@ -785,8 +676,7 @@ public final class GeometryFold {
 					continue;
 				}
 
-				// The same hand on through a local: the corner's position is read into it and
-				// written out of it with nothing in between, anything else being refused below.
+
 				if (!position && this.positionLocal == null && this.code.is(index, "vec4")
 						&& this.code.identifier(index + 1) && this.code.join(index + 2, index + 10)
 								.equals("= gl_in [ " + counter + " ] . gl_Position ;")) {
@@ -829,17 +719,7 @@ public final class GeometryFold {
 		}
 	}
 
-	/**
-	 * The fragment stage with the geometry stage folded into it.
-	 * <p>
-	 * An input the loop copies keeps its declaration under the vertex stage's name, qualifiers and
-	 * all, and its own name becomes a plain global filled at the head of {@code main}; an output
-	 * written for the whole triangle loses its declaration as an input and becomes a global worked
-	 * out there too. Every input of the geometry stage nothing copies is still declared, under its
-	 * own name: the game numbers the fragment stage's inputs over the vertex stage's outputs and
-	 * counts only the names the fragment declares, so one left out would move every location after
-	 * it onto its neighbour without a word.
-	 */
+
 	private static String rewrite(Stage stage, Code code) throws Refused {
 		Set<String> spelled = new HashSet<>();
 		for (GlslLexer.Token token : code.all) {
@@ -849,8 +729,8 @@ public final class GeometryFold {
 		}
 
 		for (String name : stage.inputs.keySet()) {
-			// Copied into an output of its own name, which is the fragment stage's input already:
-			// the vertex stage's output reaches it under that name with nothing to rename.
+
+
 			if (spelled.contains(name) && !name.equals(stage.copies.get(name))) {
 				throw new Refused("hands on " + name + ", a name the fragment stage already spells");
 			}
@@ -922,8 +802,8 @@ public final class GeometryFold {
 
 			String input = stage.copies.get(name);
 			if (name.equals(input)) {
-				// The stage hands the corner on under the name it came in by, as a block of one
-				// name on both sides flattens to (Eclipse's DATA): the declaration stands as it is.
+
+
 				continue;
 			}
 
@@ -936,8 +816,7 @@ public final class GeometryFold {
 			}
 		}
 
-		// A copied input is interpolated under the fragment stage's declaration of the name it is
-		// copied to, so that declaration is the one a rate over it has to find plain.
+
 		for (Rate rate : stage.rates.values()) {
 			for (Map.Entry<String, String> copy : stage.copies.entrySet()) {
 				if (!copy.getValue().equals(rate.of()) && !copy.getValue().equals(rate.over())) {
@@ -964,8 +843,8 @@ public final class GeometryFold {
 
 			String type = input.getValue().type();
 			List<String> qualifiers = input.getValue().qualifiers();
-			// An integer reaching a fragment stage has to be flat, which a stage between the two
-			// was free not to say.
+
+
 			if (!qualifiers.contains("flat") && (type.startsWith("int") || type.startsWith("uint")
 					|| type.startsWith("ivec") || type.startsWith("uvec"))) {
 				head.append("flat ");
@@ -981,9 +860,8 @@ public final class GeometryFold {
 		}
 
 		for (Rate rate : signatures.values()) {
-			// The length of the gradient of the first varying over the plane the second one spans,
-			// from how far one pixel step moves each: the step pair's Gram matrix inverted, as a
-			// quadratic form of the first varying's two steps.
+
+
 			String of = rate.type();
 			String over = rate.overType();
 			head.append(of).append(' ').append(RATE).append('(').append(of).append(" ofAx, ")

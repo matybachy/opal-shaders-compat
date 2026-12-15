@@ -26,21 +26,14 @@ import java.util.Properties;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-/**
- * Which pack is selected, with which settings, and reading it with the loader taken from Vitrail.
- * <p>
- * {@code config/opalcompat.properties}: {@code shaderPack=<name>}. Settings live in
- * {@code shaderpacks/<name>.txt}, the file Iris reads, one per pack. The system properties
- * {@code opalcompat.pack}, {@code opalcompat.profile} and {@code opalcompat.options} ({@code A=b,C=d}) go over
- * them (the autotest sets them) until a pack is chosen in the game. An empty pack name means no pack.
- */
+
 public final class ShaderPacks {
 
 	private static final String CONFIG = "opalcompat.properties";
 	private static final String KEY = "shaderPack";
 	private static final String LAST_KEY = "lastShaderPack";
 
-	/** Asked for every frame; the file is read once. */
+
 	private static String selected;
 	private static String missingNamed;
 	private static final long LOOK_EVERY_NANOS = 1_000_000_000L;
@@ -91,7 +84,7 @@ public final class ShaderPacks {
 		selected = name;
 	}
 
-	/** A switch of this mod's own in the same file. */
+
 	public static boolean flag(String key, boolean fallback) {
 		String value = config().getProperty(key);
 		return value == null ? fallback : Boolean.parseBoolean(value.trim());
@@ -103,7 +96,7 @@ public final class ShaderPacks {
 		store(properties);
 	}
 
-	/** A whole number of this mod's own in the same file. */
+
 	public static int number(String key, int fallback) {
 		String value = config().getProperty(key);
 		if (value == null) return fallback;
@@ -120,7 +113,7 @@ public final class ShaderPacks {
 		store(properties);
 	}
 
-	/** The pack that was on last, for when shaders go back on. */
+
 	public static String lastName() {
 		return config().getProperty(LAST_KEY, "").trim();
 	}
@@ -129,7 +122,7 @@ public final class ShaderPacks {
 		return System.getProperty("opalcompat.profile", "").trim();
 	}
 
-	/** The settings changed from the selected pack's defaults. */
+
 	public static Map<String, OptionValue> options() {
 		Map<String, OptionValue> options = new LinkedHashMap<>();
 		String name = selectedName();
@@ -151,11 +144,11 @@ public final class ShaderPacks {
 		return options;
 	}
 
-	/** The selected pack on disk, if one is selected and present. */
+
 	public static Optional<Path> selectedPath() {
 		String name = selectedName();
 		if (name.isEmpty()) return Optional.empty();
-		// Asked at the head of every frame: the disk is, once a second.
+
 		long now = System.nanoTime();
 		if (!name.equals(lookedFor) || now - lookedAt > LOOK_EVERY_NANOS) {
 			lookedFor = name;
@@ -172,7 +165,7 @@ public final class ShaderPacks {
 		return found;
 	}
 
-	/** Reads one pack and writes Vitrail's report plus the full program and option lists. */
+
 	public static Optional<LoadedPack> loadAndReport(Path path) {
 		try {
 			LoadedPack pack = PackLoader.load(path);
@@ -186,7 +179,7 @@ public final class ShaderPacks {
 		}
 	}
 
-	/** Every pack in {@code shaderpacks/}, for {@code -Dopalcompat.reportAll=true}. */
+
 	public static void reportAll() {
 		try {
 			List<Path> candidates = PackLoader.candidates(Vitrail.platform().gameDirectory());

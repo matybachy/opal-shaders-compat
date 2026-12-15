@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Writes the extended terrain vertex, and tells it which block the next quads belong to. */
+
 @Mixin(value = TerrainBufferBuilder.class, remap = false)
 public abstract class TerrainBufferBuilderMixin {
 

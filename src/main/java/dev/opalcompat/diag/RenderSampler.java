@@ -19,20 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicLongArray;
 import java.util.concurrent.locks.LockSupport;
 
-/**
- * Where the render thread spends a frame, said in the log every thirty seconds while a pack draws a level.
- * <p>
- * VulkanMod Reforged's spike lines account for chunks, uploads and waits on the device, and nothing in a log says what
- * a frame does otherwise: in the log of 2026-11-10, 112 of 120 spikes had none of those in them, and none had waited on
- * the device. So a thread of its own asks the render thread for its stack every five milliseconds and counts, for all
- * frames and apart for the slow ones, which part of the frame it was in, whose code was running, which mods were on
- * the stack and which method it was. A frame's samples are counted once its length is known, which is how the slow
- * frames get a count of their own.
- * <p>
- * A stack is taken at a safepoint, so tight loops are seen at their ends; that shifts a method by a line, not by a mod.
- * Asking costs the render thread tens of microseconds a time. Off with {@code frameSampler=false} in
- * {@code config/opalcompat.properties}.
- */
+
 public final class RenderSampler {
 
 	private static final String KEY = "frameSampler";
@@ -50,7 +37,7 @@ public final class RenderSampler {
 	private static final String GAME = "minecraft";
 	private static final String LOADER = "neoforge";
 
-	/** By class, then by method; {@code *} stands for every method of the class. The deepest one on a stack names the part. */
+
 	private static final Map<String, Map<String, String>> PARTS = new HashMap<>();
 
 	static {
@@ -93,7 +80,7 @@ public final class RenderSampler {
 	private static final AtomicInteger SLOW_FRAMES = new AtomicInteger();
 	private static final AtomicLong FRAME_NANOS = new AtomicLong();
 
-	/** Frames finished. Written by the render thread alone, after the frame's length. */
+
 	private static volatile long finished;
 	private static volatile long lastFrameAt;
 	private static volatile Thread render;
@@ -106,11 +93,7 @@ public final class RenderSampler {
 		PARTS.computeIfAbsent(type, t -> new HashMap<>()).put(method, name);
 	}
 
-	/**
-	 * Render thread, at the end of a frame in which a pack drew a level.
-	 *
-	 * @param nanos since the end of the frame before, or negative where that one drew no level
-	 */
+
 	public static void frame(long nanos) {
 		if (!ENABLED) return;
 		long index = finished;
@@ -181,7 +164,7 @@ public final class RenderSampler {
 			while (true) {
 				LockSupport.parkNanos(INTERVAL_NANOS);
 				long now = System.nanoTime();
-				// A menu, a pause, a world being left: nothing a frame's length could be put to.
+
 				if (now - lastFrameAt > QUIET_NANOS) {
 					pending.clear();
 					LockSupport.parkNanos(QUIET_NANOS / 2);
@@ -205,7 +188,7 @@ public final class RenderSampler {
 		}
 	}
 
-	/** Counts the samples of frames that have ended, each under its frame's length. */
+
 	private static void settle(ArrayDeque<Sample> pending, Tally all, Tally slow) {
 		long done = finished;
 		while (!pending.isEmpty() && pending.peekFirst().frame() < done) {
@@ -254,14 +237,7 @@ public final class RenderSampler {
 		return new Sample(frame, part, shadow, runnable, owner, place, onStack);
 	}
 
-	/**
-	 * The mod a stack frame belongs to, or null for the game, the loader and libraries. NeoForge names a mod's module
-	 * by its id. A mixin's handler runs inside the class it was merged into, under a name that carries its mod
-	 * between the second and the third dollar sign.
-	 *
-	 * @param wrapping whether a handler that calls on into what it wraps counts: it does for the code that is running,
-	 *                 and does not for what is merely on the stack, where it would stand over everything it wraps
-	 */
+
 	private static String modOf(StackTraceElement element, boolean wrapping) {
 		String module = element.getModuleName();
 		if (module != null && mods.contains(module)) return module;
@@ -302,7 +278,7 @@ public final class RenderSampler {
 		return count == null ? 0 : count[0];
 	}
 
-	/** The largest shares of either column, each key with both. */
+
 	private static String shares(Map<String, int[]> all, int allSamples, Map<String, int[]> slow, int slowSamples, int most) {
 		Set<String> keys = new HashSet<>(all.keySet());
 		keys.addAll(slow.keySet());

@@ -6,7 +6,7 @@ import dev.opalcompat.texture.AnimatedSprites;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** Only the uploads an atlas makes for its animations are held back, never a sprite's first frame: {@link AnimatedSprites}. */
+
 @Mixin(TextureAtlas.class)
 public abstract class TextureAtlasCycleMixin {
 

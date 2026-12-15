@@ -12,7 +12,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.vulkanmod.vulkan.device.DeviceManager;
 
-/** The shader packs on VulkanMod Reforged. Everything that names its classes starts here, and this runs only with it in the game. */
+
 final class VulkanSide {
 
 	private VulkanSide() {
@@ -26,7 +26,7 @@ final class VulkanSide {
 				container.getModInfo().getVersion(), vulkanMod);
 
 		Vitrail.initClient(new NeoForgePlatform(container.getModInfo().getVersion().toString()));
-		// Packs branch on MC_VERSION; Vitrail's default is 26.2.
+
 		EngineDefines.machine(EngineDefines.Environment.of(GameVersion.MC_VERSION));
 
 		ShaderPages.register();

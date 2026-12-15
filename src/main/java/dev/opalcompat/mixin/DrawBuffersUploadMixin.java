@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** How many quads each uploaded layer of a section has, for the indices terrain is then drawn with: {@link TerrainIndices}. */
+
 @Mixin(value = DrawBuffers.class, remap = false)
 public abstract class DrawBuffersUploadMixin {
 

@@ -1,5 +1,5 @@
 #version 120
-// test_terrain: albedo, normal, lightmap and block id from the terrain mesh.
+
 attribute vec4 mc_Entity;
 attribute vec4 at_midBlock;
 varying vec2 texcoord;

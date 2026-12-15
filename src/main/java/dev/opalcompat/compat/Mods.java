@@ -2,7 +2,7 @@ package dev.opalcompat.compat;
 
 import net.neoforged.fml.loading.LoadingModList;
 
-/** Which of the mods this one works with are in the game. Asked from mixin plugins too, before mods are constructed. */
+
 public final class Mods {
 
 	public static final boolean VULKAN = present("vulkanmod");

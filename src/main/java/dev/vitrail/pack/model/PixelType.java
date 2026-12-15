@@ -1,20 +1,11 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/model/PixelType.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.model;
 
 import java.util.Optional;
 
-/**
- * How wide one value of a raw texture is, by the name a pack writes for it.
- * <p>
- * Two kinds of name live here and telling them apart is the whole reason the class exists. A
- * plain type gives the width of one CHANNEL, so a texel of it costs that width times the channel
- * count; a packed one gives the width of the WHOLE texel, channels and all, and multiplying it by
- * the channel count would ask a file for three times the bytes it holds and refuse a pack that is
- * perfectly well formed. Nothing in the corpus writes a packed type, which is exactly why the
- * distinction has to be written down rather than discovered later.
- */
+
 public enum PixelType {
 
 	BYTE(1, false),
@@ -48,7 +39,7 @@ public enum PixelType {
 		this.packed = packed;
 	}
 
-	/** Case insensitive: three packs of the corpus write these names in lower case. */
+
 	public static Optional<PixelType> parse(String name) {
 		for (PixelType type : values()) {
 			if (type.name().equalsIgnoreCase(name.trim())) {
@@ -59,12 +50,12 @@ public enum PixelType {
 		return Optional.empty();
 	}
 
-	/** What one texel costs, which a packed type answers for on its own. */
+
 	public long bytesPerTexel(PixelFormat format) {
 		return this.packed ? this.bytes : (long) this.bytes * format.components();
 	}
 
-	/** Bytes in one channel, which for a packed type is the whole word the channels share. */
+
 	public int channelBytes() {
 		return this.bytes;
 	}

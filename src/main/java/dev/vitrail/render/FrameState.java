@@ -1,9 +1,6 @@
-// OpalCompat: Vitrail's FrameState (common/src/main/java/dev/vitrail/render/FrameState.java, commit 7a3cdcb)
-// ported to Minecraft 1.21.1. Same fields, same published conventions; each read of the game goes
-// through the 1.21.1 API instead of 26.x's render state objects and environment attributes. Where 1.21.1
-// has no counterpart (end flash, texture filtering options, chunk fade) the value is what Iris 1.21.1
-// publishes there. Matrices come from LevelCapture (the arguments of LevelRenderer.renderLevel).
-// LGPL-3.0, see NOTICE and NOTICE-vitrail.
+
+
+
 package dev.vitrail.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -56,7 +53,7 @@ import org.joml.Vector3fc;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 
-/** Everything a pack's uniforms read about the frame, read from Minecraft 1.21.1 once per frame. */
+
 public final class FrameState implements WorldState {
 
 	private static final float COUNTER_WRAP = 3600.0F;
@@ -195,7 +192,7 @@ public final class FrameState implements WorldState {
 		this.view.passModelView(matrix, bob);
 	}
 
-	/** OpalCompat: takes the OpenGL form matrix the game and the shadow pass hand out on this loader. */
+
 	public void passProjection(Matrix4fc matrix) {
 		this.view.passProjection(LevelCapture.glToReversed(matrix, new Matrix4f()));
 	}
@@ -213,13 +210,8 @@ public final class FrameState implements WorldState {
 	}
 
 	@SuppressWarnings("ReferenceEquality")
-	/**
-	 * The size the pack's images are drawn at this frame, for {@code viewWidth} and {@code viewHeight}; zero for the
-	 * game's main target. They differ where the engine draws the world smaller than the window (VulkanMod Reforged's
-	 * Render Scale), and packs divide {@code gl_FragCoord} by these two to find a pixel in an image of that size:
-	 * Complementary's {@code dh_water} discards its fragment where {@code depthtex0} at that place holds the world, and
-	 * with the window's size there it looked a third of the way in at 33 % and threw the far water away.
-	 */
+
+
 	public void drawnSize(int width, int height) {
 		this.drawnWidth = width;
 		this.drawnHeight = height;
@@ -296,12 +288,12 @@ public final class FrameState implements WorldState {
 
 	private void advanceView(Minecraft minecraft) {
 		int renderDistance = minecraft.options.getEffectiveRenderDistance();
-		// OpalCompat: the game's projection with the bob taken out, and the bob on the model view, as
-		// Iris has it too (MixinModelViewBobbing). ViewMatrices expects a reversed Z projection.
+
+
 		LevelCapture.glToReversed(LevelCapture.cleanProjection(), this.reversedProjection);
 		this.view.advance(LevelCapture.modelView(), LevelCapture.bob(), this.reversedProjection,
 				renderDistance * 16.0F, renderDistance);
-		// OpalCompat: the row of the volume Distant Horizons is drawn in, in this reversed spelling.
+
 		float[] distant = dev.opalcompat.dh.DhSupport.planes();
 		if (distant != null) {
 			float near = distant[0], far = distant[1];
@@ -335,7 +327,7 @@ public final class FrameState implements WorldState {
 
 	private void readWorld(ClientLevel level, Camera camera) {
 		float pt = this.partialTick;
-		// OpalCompat: 1.21.1 has one celestial angle; the moon sits opposite the sun, as in Iris 1.21.1.
+
 		this.sunAngleDegrees = level.getTimeOfDay(pt) * 360.0F;
 		this.moonAngleDegrees = this.sunAngleDegrees + 180.0F;
 		this.moonPhase = level.getMoonPhase();
@@ -371,7 +363,7 @@ public final class FrameState implements WorldState {
 		return 2;
 	}
 
-	/** OpalCompat: 1.21.1 keeps the frame's fog in RenderSystem, set by FogRenderer during the level. */
+
 	private void readFog() {
 		float[] colour = RenderSystem.getShaderFogColor();
 		this.fogColor.set(colour[0], colour[1], colour[2], colour[3]);
@@ -477,7 +469,7 @@ public final class FrameState implements WorldState {
 		this.onGround = player.onGround();
 		this.elytraFlying = player.isFallFlying();
 		this.riding = player.isPassenger();
-		// OpalCompat: 1.21.1 has no isInShallowWater; in water with the eyes above it.
+
 		this.feetInWater = player.isInWater() && !player.isUnderWater();
 		this.swimming = player.isSwimming();
 		Entity vehicle = player.getVehicle();
@@ -563,7 +555,7 @@ public final class FrameState implements WorldState {
 			return level.getBlockState(block).getMenuProvider(level, block) != null;
 		}
 		ItemStack held = player.getMainHandItem();
-		// OpalCompat: 1.21.1 offers only the place-on test as a public method.
+
 		return !held.isEmpty() && held.canPlaceOnBlockInAdventureMode(new BlockInWorld(level, block, false));
 	}
 
@@ -607,7 +599,7 @@ public final class FrameState implements WorldState {
 		if (stack == null) {
 			return NameIds.NONE;
 		}
-		// OpalCompat: 1.21.1 has no item_model component; the item's registry name is the id.
+
 		return PackNameIds.item(BuiltInRegistries.ITEM.getKey(stack.getItem()));
 	}
 
@@ -636,7 +628,7 @@ public final class FrameState implements WorldState {
 			case RAIN -> 1;
 			case SNOW -> 2;
 		};
-		// OpalCompat: NeoForge exposes the climate settings, so no accessor is needed for the downfall.
+
 		this.rainfall = holder.value().modifiableBiomeInfo().get().climateSettings().downfall();
 		this.temperature = holder.value().getBaseTemperature();
 	}

@@ -35,28 +35,14 @@ import static org.lwjgl.util.vma.Vma.vmaCreateBuffer;
 import static org.lwjgl.util.vma.Vma.vmaDestroyBuffer;
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * Far terrain to the device from Distant Horizons' own threads.
- * <p>
- * DH builds a section's mesh on one of its threads, hands the upload to its render thread's task queue and waits there
- * ({@code LodRenderSection}: {@code uploadToGpuAsync(...).join()}). That queue runs once a frame, so every section waits for
- * a frame, and its thread waits with it. DH has one pool of threads for loading, files, world generation and updates
- * ({@code PriorityTaskPicker}: {@code occupiedThreadsRef < numberOfThreads}), and its loader, with the highest priority
- * ({@code ThreadPoolUtil}: "Render Loader", 6), takes most of the pool and then waits in it. How fast far terrain came
- * followed the frame rate, and with a shader pack that is a fraction of a frame rate with no pack on OpenGL.
- * <p>
- * On Vulkan the render thread is not needed for this. DH's two upload tasks run on the thread that queues them
- * ({@code DhRenderTasksMixin}): the vertices go into a staging buffer and through VulkanMod's transfer queue, and the
- * thread waits for that copy alone. DH lists the section once it is on the device, as before. Where the transfer queue
- * is the graphics queue, or something here fails, the uploads go back to the render thread ({@link LodUploads}).
- */
+
 public final class LodTransfer {
 
 	private static final String SETUP = "LodBufferContainer Setup";
 	private static final String VERTICES = "LodBufferContainer VBO Upload";
 	private static final String INDICES = "LodBufferContainer IBO Upload";
 
-	/** Staging kept between copies: about one for each of DH's threads at most. */
+
 	private static final int KEPT_STAGING = 16;
 	private static final int STAGING_BYTES = 4 << 20;
 
@@ -64,7 +50,7 @@ public final class LodTransfer {
 	private static final ConcurrentLinkedQueue<Staging> STAGING = new ConcurrentLinkedQueue<>();
 	private static final AtomicInteger KEPT = new AtomicInteger();
 
-	/** 0 until decided, then 1 for on, -1 for off. Written last, after what it guards. */
+
 	private static volatile int state;
 	private static int graphicsFamily;
 	private static int transferFamily;
@@ -82,7 +68,7 @@ public final class LodTransfer {
 	private LodTransfer() {
 	}
 
-	/** Whether DH's task runs where it is queued instead of waiting for the render thread. */
+
 	public static boolean takes(String task) {
 		return (VERTICES.equals(task) || SETUP.equals(task) || INDICES.equals(task))
 				&& !RenderSystem.isOnRenderThread() && on();
@@ -94,7 +80,7 @@ public final class LodTransfer {
 		return decided > 0 && !QueueLock.stopped();
 	}
 
-	/** Shared by the graphics and the transfer family while copies go through the second: no handover between them. */
+
 	static void share(VkBufferCreateInfo info, MemoryStack stack) {
 		if (on()) {
 			info.sharingMode(VK_SHARING_MODE_CONCURRENT).pQueueFamilyIndices(stack.ints(graphicsFamily, transferFamily));
@@ -134,16 +120,16 @@ public final class LodTransfer {
 		}
 	}
 
-	/** On one of DH's threads: the vertices are on the device when this returns. */
+
 	static void copy(Buffer to, int size, ByteBuffer data) {
 		if (!on()) throw new IllegalStateException("The transfer queue no longer takes far terrain");
 		try {
 			Staging staging = takeStaging(size);
 			MemoryUtil.memCopy(MemoryUtil.memAddress(data), staging.mapped(), size);
 			Slot slot = submit(staging, to, size);
-			// Only this copy is waited for, never a frame.
+
 			int waited = vkWaitForFences(Vk.device(), slot.fence(), true, -1L);
-			// Not done for sure: neither the slot nor the staging is used again.
+
 			Vk.check(waited, "vkWaitForFences (far terrain)");
 			QueueLock.LOCK.lock();
 			try {
@@ -175,14 +161,14 @@ public final class LodTransfer {
 				VkSubmitInfo info = VkSubmitInfo.calloc(stack).sType$Default().pCommandBuffers(stack.pointers(slot.cmd()));
 				TransferQueue queue = DeviceManager.getTransferQueue();
 				int result;
-				// The monitor VulkanMod's own submissions to this queue hold.
+
 				synchronized (queue) {
 					result = vkQueueSubmit(queue.queue(), info, slot.fence());
 				}
 				Vk.check(result, "vkQueueSubmit (far terrain)");
 				return slot;
 			} catch (RuntimeException e) {
-				// Nothing was submitted: both are free again.
+
 				vkResetCommandBuffer(slot.cmd(), 0);
 				SLOTS.push(slot);
 				giveBack(staging);
@@ -193,7 +179,7 @@ public final class LodTransfer {
 		}
 	}
 
-	/** Under {@link QueueLock#LOCK}, which also stands for the command pool's. */
+
 	private static Slot takeSlot() {
 		Slot slot = SLOTS.poll();
 		if (slot != null) return slot;

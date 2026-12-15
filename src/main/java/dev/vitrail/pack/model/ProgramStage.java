@@ -1,18 +1,12 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/model/ProgramStage.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.model;
 
 import java.util.Locale;
 import java.util.Optional;
 
-/**
- * Which stage of the pipeline a file is, decided by its extension alone.
- * <p>
- * The extension is the whole rule, and that is what keeps a shared body from being mistaken
- * for an entry point. A pack is free to call a {@code .glsl} file {@code composite1.glsl}, and
- * several do; it is still an include and never a program.
- */
+
 public enum ProgramStage {
 
 	VERTEX("vsh"),

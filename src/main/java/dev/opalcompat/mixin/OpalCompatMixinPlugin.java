@@ -9,10 +9,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-/**
- * All of these belong to the Vulkan side, so they apply only with VulkanMod Reforged in the game. The mixins into another mod
- * apply where that mod is there in the version they were written against.
- */
+
 public final class OpalCompatMixinPlugin implements IMixinConfigPlugin {
 
 	@Override

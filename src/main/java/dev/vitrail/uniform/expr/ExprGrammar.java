@@ -1,21 +1,13 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/ExprGrammar.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr;
 
 import dev.vitrail.uniform.expr.kroppeb.stareval.parser.BinaryOp;
 import dev.vitrail.uniform.expr.kroppeb.stareval.parser.ParserOptions;
 import dev.vitrail.uniform.expr.kroppeb.stareval.parser.UnaryOp;
 
-/**
- * The operators a pack may write in an expression: fifteen of them over four levels of
- * precedence, {@code * / %} then {@code + -} then the comparisons then {@code && ||}, with
- * {@code !} and {@code -} as the two unary ones.
- * <p>
- * Adapted from {@code net.irisshaders.iris.parsing.IrisOptions}, see NOTICE. The three unicode
- * spellings at the end are not decoration: a pack written in an editor that substitutes them
- * would not parse without them, and they cost nothing.
- */
+
 public final class ExprGrammar {
 	public static final ParserOptions options;
 	static final BinaryOp Multiply = new BinaryOp("multiply", 0);

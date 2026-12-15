@@ -12,10 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * Ponder's {@code StitchedSprite} adds itself to a static map of lists in its constructor, which mods call from their own
- * constructors on several threads at once: {@link CreateSprites}. The stitch reads a copy taken under the same lock.
- */
+
 @Pseudo
 @Mixin(targets = "net.createmod.catnip.render.StitchedSprite", remap = false)
 public abstract class CreateStitchedSpriteMixin {

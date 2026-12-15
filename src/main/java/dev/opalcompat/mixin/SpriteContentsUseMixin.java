@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A frame of an animation is not uploaded for a sprite nothing has drawn with: {@link AnimatedSprites}. */
+
 @Mixin(SpriteContents.class)
 public abstract class SpriteContentsUseMixin implements UsedSprite {
 

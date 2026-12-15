@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/values/CameraValues.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.values;
 
 import dev.vitrail.uniform.UniformCatalog;
@@ -9,19 +9,7 @@ import dev.vitrail.uniform.Val;
 
 import org.joml.Vector3dc;
 
-/**
- * Where the camera is, and how far it can see.
- * <p>
- * The positions are the ones the world state already shifted: the shift keeps a coordinate a long
- * way from the origin inside a float, and the previous frame's position is shifted by the same
- * amount as this frame's or every reprojection tears on the frame the shift moves.
- * <p>
- * Which of the two positions a name carries is not a detail. {@code cameraPosition} and
- * {@code previousCameraPosition} are the shifted ones, because a pack differences them; the
- * integer and fractional splits are the <em>unshifted</em> ones, because their whole purpose is to
- * carry a real world coordinate at full precision, and a shift would make that a lie. Iris draws
- * the line in the same place.
- */
+
 public final class CameraValues {
 
 	private CameraValues() {
@@ -36,7 +24,7 @@ public final class CameraValues {
 		builder.add("previousCameraPosition", UniformShape.VEC3,
 				(world, out) -> out.set(world.previousCameraPosition()));
 
-		// The Y of the shifted position, which is the raw Y: only X and Z are ever shifted.
+
 		builder.add("eyeAltitude", UniformShape.FLOAT,
 				(world, out) -> out.set((float) world.cameraPosition().y()));
 
@@ -50,8 +38,8 @@ public final class CameraValues {
 				(world, out) -> fraction(world.previousCameraPositionUnshifted(), out));
 
 		builder.add("eyePosition", UniformShape.VEC3, (world, out) -> out.set(world.eyePosition()));
-		// Camera minus eye, in that order. The other way round is a sign error that only shows up
-		// in third person, where the two are far enough apart to notice.
+
+
 		builder.add("relativeEyePosition", UniformShape.VEC3, (world, out) -> {
 			Vector3dc camera = world.cameraPositionUnshifted();
 			Vector3dc eye = world.eyePosition();

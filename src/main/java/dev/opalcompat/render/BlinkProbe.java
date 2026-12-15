@@ -25,28 +25,20 @@ import java.util.concurrent.Executors;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * For the autotest: catches what shows for a frame or three and is gone again, with the camera moving or not. Every
- * frame's image is shrunk on the device and read back. A cell of the small one that jumps and jumps back to where it
- * was blinked; a moving camera changes a cell gradually and never comes back to the same value that fast. The frames
- * around a blink are written out as PNG, off this thread, so that one can see what it was.
- */
+
 public final class BlinkProbe {
 
-	/**
-	 * Half the screen, then this many halvings more: one cell is sixty-four pixels of the screen. Any finer and a
-	 * flying camera reads as blinking, every fine pattern on the ground passing through a cell and out again.
-	 */
+
 	private static final int LEVELS = 6;
 	private static final int RING = 16;
-	/** How far a cell must jump, of 255, and how close to where it was it must come back. */
+
 	private static final int JUMP = 6;
 	private static final int BACK = 2;
 	private static final int LONGEST = 3;
 	private static final int GONE_FOR_FRAMES = 4;
-	/** A blink of this many cells at once is what one sees across the screen, about one percent of it. */
+
 	private static final int WIDE = 8;
-	/** A jump this far in a cell this wide is a part of the world gone, sky or far terrain showing where a chunk was. */
+
 	private static final int STRONG_JUMP = 24;
 	private static final int STRONG_BACK = 6;
 	private static final int SAVED_EVENTS = 6;
@@ -101,7 +93,7 @@ public final class BlinkProbe {
 		}
 	}
 
-	/** From the script. The size is taken from the first frame after this. */
+
 	public static void start(Path out) {
 		pendingOut = out;
 	}
@@ -121,7 +113,7 @@ public final class BlinkProbe {
 				probe.nearReturned, probe.nearSeen.size(), probe.farReturned, probe.farSeen.size());
 	}
 
-	/** What the frame draws of the near world, once a frame. */
+
 	static void nearSections(StaticQueue<ChunkArea> areas) {
 		BlinkProbe probe = active;
 		if (probe == null || probe.nearFrame == probe.recorded) return;
@@ -136,13 +128,13 @@ public final class BlinkProbe {
 		}
 	}
 
-	/** One section of the far terrain the frame draws. */
+
 	public static void farSection(long position) {
 		BlinkProbe probe = active;
 		if (probe != null && returned(probe.farSeen, position, probe.recorded)) probe.farReturned++;
 	}
 
-	/** Whether it was drawn, then not for a few frames, and is here again. */
+
 	private static <K> boolean returned(Map<K, Long> seen, K key, long frame) {
 		Long last = seen.put(key, frame);
 		return last != null && frame - last >= 2 && frame - last <= GONE_FOR_FRAMES + 1;
@@ -206,7 +198,7 @@ public final class BlinkProbe {
 		int mostCells = 0, mostLength = 0, strong = 0, strongLength = 0;
 		for (int length = 1; length <= LONGEST; length++) {
 			int strongBefore = strong;
-			// [0] the frame after, [1] the last of the blink, [length] its first, [length + 1] the frame before.
+
 			int[] after = this.history[0], last = this.history[1], first = this.history[length], before = this.history[length + 1];
 			int found = 0, minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, maxX = -1, maxY = -1, total = 0;
 			for (int i = 0; i < cells; i++) {
@@ -238,7 +230,7 @@ public final class BlinkProbe {
 		if (strong > 0) {
 			this.strongFrames++;
 			OpalCompat.LOGGER.info("[probe] {} frame {}: {} cells gone and back for {} frames", this.run, serial, strong, strongLength);
-			// Strong ones first: those are what one wants to see.
+
 			save(serial, strongLength, true);
 		}
 		if (mostCells == 0) return;
@@ -270,7 +262,7 @@ public final class BlinkProbe {
 			try (NativeImage png = new NativeImage(width, height, false)) {
 				for (int y = 0; y < height; y++) {
 					for (int x = 0; x < width; x++) {
-						// The screen's format is BGRA and the blit keeps the channels' meaning, so this is RGBA.
+
 						png.setPixelRGBA(x, y, bytes.getInt((x + y * width) * 4) | 0xFF000000);
 					}
 				}

@@ -1,5 +1,5 @@
 #version 430
-// Hangs off composite: colortex0 with red and blue swapped into colorimg1, which composite then reads.
+
 layout(local_size_x = 16, local_size_y = 16) in;
 const vec2 workGroupsRender = vec2(1.0, 1.0);
 uniform sampler2D colortex0;

@@ -9,7 +9,7 @@ import java.nio.LongBuffer;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/** Persistent GPU storage; the owner releases it only after the device is idle. */
+
 public final class StorageBuffer implements AutoCloseable {
 
 	private long buffer;

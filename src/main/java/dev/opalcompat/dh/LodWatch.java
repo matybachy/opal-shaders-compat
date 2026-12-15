@@ -4,11 +4,7 @@ import dev.opalcompat.OpalCompat;
 
 import java.util.concurrent.TimeUnit;
 
-/**
- * Says in the log when far terrain went missing for a frame, which is what a blink of it would be. Silent otherwise.
- * A frame counts when DH's opaque half never reached the draw, drew nothing while the frame before drew, or lost over
- * a quarter of its sections at once; a sudden turn of the camera can do the last, and that is why it is only counted.
- */
+
 final class LodWatch {
 
 	private static final long LOG_EVERY_NANOS = TimeUnit.SECONDS.toNanos(10);
@@ -25,7 +21,7 @@ final class LodWatch {
 	private LodWatch() {
 	}
 
-	/** At the head of a level: closes the frame before. */
+
 	static void frame() {
 		if (sectionsLastFrame > 0 && !drewThisFrame) {
 			skipped++;

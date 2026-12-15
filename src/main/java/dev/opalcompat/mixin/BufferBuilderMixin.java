@@ -16,18 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The owner of each vertex, as it is written: a batch mixes owners and is drawn long after they are gone.
- * Every way to write a vertex goes through {@code beginVertex}, VulkanMod's {@code BufferBuilderM} too;
- * only the copies a line makes of its vertices do not, which is what the filling below is for.
- */
+
 @Mixin(BufferBuilder.class)
 public abstract class BufferBuilderMixin {
 	@Shadow private int vertices;
 	@Unique private List<DrawIds> opalcompat$ids;
 
-	// A return value handler and not a callback: this runs for every vertex of the game, GUI included,
-	// and a callback would box the pointer into a new object each time.
+
 	@ModifyReturnValue(method = "beginVertex", at = @At("RETURN"))
 	private long opalcompat$captureVertex(long pointer) {
 		if (this.opalcompat$ids == null) {

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Whoever asks a sprite where it is in its atlas is about to draw with it: {@link AnimatedSprites}. */
+
 @Mixin(TextureAtlasSprite.class)
 public abstract class TextureAtlasSpriteUseMixin {
 

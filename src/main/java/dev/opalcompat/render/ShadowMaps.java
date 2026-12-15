@@ -18,11 +18,7 @@ import java.util.HashSet;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * The maps drawn from the light: {@code shadowtex0} with everything in it, {@code shadowtex1} copied
- * before the translucents, and the {@code shadowcolor} targets the pack names. All of one square size.
- * Row 0 is the bottom, as in the pack's other targets.
- */
+
 final class ShadowMaps implements AutoCloseable {
 
 	private static final int DEPTH_FORMAT = VK_FORMAT_D32_SFLOAT;
@@ -74,7 +70,7 @@ final class ShadowMaps implements AutoCloseable {
 		return index >= depths.size() || !depths.get(index).nearest();
 	}
 
-	/** {@code GL_LINEAR} plus {@code GL_COMPARE_REF_TO_TEXTURE}, LEQUAL: what a {@code sampler2DShadow} is written against. */
+
 	private static long compareSampler(int levels) {
 		try (MemoryStack stack = MemoryStack.stackPush()) {
 			VkSamplerCreateInfo info = VkSamplerCreateInfo.calloc(stack).sType$Default()
@@ -115,7 +111,7 @@ final class ShadowMaps implements AutoCloseable {
 		return this.colours;
 	}
 
-	/** The target, made the first time anything names it: a program's draw buffer may be the only mention. */
+
 	VulkanImage colour(int index) {
 		return this.colours.computeIfAbsent(index, this::createColour);
 	}
@@ -124,8 +120,7 @@ final class ShadowMaps implements AutoCloseable {
 		return this.alternateColours.computeIfAbsent(index, this::createColour);
 	}
 
-	// Iris's rule (ShadowCompositeRenderer, ShadowRenderTargets): a flipped target reads its alternate half
-	// and writes its main one, and the flips start over each frame.
+
 	VulkanImage sampledColour(int index) {
 		return this.flipped.contains(index) ? alternateColour(index) : colour(index);
 	}

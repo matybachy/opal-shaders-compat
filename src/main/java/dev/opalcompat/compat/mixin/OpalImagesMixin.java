@@ -14,11 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 
-/**
- * Opal gives each custom image of a pack one image unit for good, so it refuses a pack with more than seven: Complementary
- * Unbound with Euphoria Patches has eight with its colored lighting on, and no program of it uses them all. Here the count
- * is not limited and units go per program, see {@link CustomImageUnits}.
- */
+
 @Pseudo
 @Mixin(targets = "dev.opal.client.CustomImages", remap = false)
 public abstract class OpalImagesMixin {
@@ -42,7 +38,7 @@ public abstract class OpalImagesMixin {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void opalcompat$newPrograms(CallbackInfo ci) {
-		// beginFrame would bind every image to a unit of its own once; there may be more images than units.
+
 		this.unitsBound = true;
 		CustomImageUnits.forget();
 	}

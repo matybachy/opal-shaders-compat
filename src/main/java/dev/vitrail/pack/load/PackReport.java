@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/load/PackReport.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.load;
 
 import dev.vitrail.pack.option.PackOption;
@@ -13,44 +13,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Writes what was read into the log, in the shape of the reference measurements.
- * <p>
- * Milestone 3 has nothing to show on screen, so the log is the whole result and it is written
- * to be compared rather than skimmed: the counters carry the same names and the same order as
- * the columns of the measurement files, so checking the engine is reading two lines side by
- * side. Nothing here prints an absolute path.
- */
+
 public final class PackReport {
 
 	private static final String PREFIX = "[pack] ";
 
-	/** Long lists are cut here; the log is evidence, not a dump of the pack. */
+
 	private static final int SAMPLE = 8;
 
 	private PackReport() {
 	}
 
-	/**
-	 * Reports the one pack that is about to be drawn.
-	 * <p>
-	 * One and not the folder. Reading every pack there cost eight zips and a hundred lines at every
-	 * startup for the seven that were not going to be drawn, and a pack nobody had selected could
-	 * stop the client from reaching its first frame. What the whole corpus says is measured out of
-	 * the game, against the same columns, which is what this report was shaped for in the first place.
-	 */
+
 	public static void log(LoadedPack pack) {
 		Vitrail.logger().info("{}{}", PREFIX, PackStats.tsvHeader());
 		Vitrail.logger().info("{}{}", PREFIX, pack.stats().tsvLine(pack.packName()));
 		detail(pack);
 	}
 
-	/**
-	 * The block that is not there, said in its own terms. Written here rather than where the failure
-	 * is caught, so that it carries the same prefix as every line the report would have printed: a
-	 * reader, or a script, filtering on that prefix would otherwise find an absent block and no
-	 * marker at all.
-	 */
+
 	public static void couldNotRead(String name, Exception cause) {
 		Vitrail.logger().warn("{}{} could not be read, so there is no report of it", PREFIX, name,
 				cause);
@@ -66,10 +47,7 @@ public final class PackReport {
 
 		Vitrail.logger().info("{}  files by extension {}", PREFIX, stats.filesByExtension());
 
-		// Two counts, deliberately. The first is every file that carries a stage extension,
-		// which is what the reference measurements counted. The second is how many of those
-		// this engine can actually place, which is lower whenever a pack files programs under a
-		// directory of its own or invents a name.
+
 		Vitrail.logger().info("{}  stage files {}, shared bodies {}", PREFIX,
 				stats.stageFiles(), stats.includeFiles());
 
@@ -106,8 +84,8 @@ public final class PackReport {
 		places.addAll(pack.dimensions().names());
 
 		for (String place : places) {
-			// A dimension with nothing of its own is a dimension the pack does not touch, and
-			// saying so for every one of them buries the ones that matter.
+
+
 			if (pack.resolved().resolutions(place).isEmpty()) {
 				continue;
 			}
@@ -123,8 +101,7 @@ public final class PackReport {
 			Vitrail.logger().warn("{}  expansion did not come out clean, see the counters above", PREFIX);
 		}
 
-		// One line per shape and not per program, because the file it is written in is shared: the
-		// pack builds either way, and what is said is which of its own lines this engine read for it.
+
 		pack.looseDirectives().forEach(loose -> Vitrail.logger().warn(
 				"{}  directive read as the reference reads it: {}", PREFIX, loose));
 

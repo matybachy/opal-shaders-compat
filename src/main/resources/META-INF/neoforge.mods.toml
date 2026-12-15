@@ -32,7 +32,7 @@ config="${mod_id}.compat.mixins.json"
     ordering="NONE"
     side="CLIENT"
 
-# Mixins reach into VulkanMod Reforged internals, so where it is there, only the exact version this was built against is accepted.
+
 [[dependencies.${mod_id}]]
     modId="vulkanmod"
     type="optional"
@@ -54,7 +54,7 @@ config="${mod_id}.compat.mixins.json"
     ordering="AFTER"
     side="CLIENT"
 
-# The two jars this mod used to be. Each would draw or hook the same things a second time.
+
 [[dependencies.${mod_id}]]
     modId="vitrailvk"
     type="incompatible"

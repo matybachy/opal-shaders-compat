@@ -16,10 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * The pack's terrain programs draw the chunk layers into its own targets instead of VulkanMod's shader. Where VulkanMod draws
- * them itself, it does so with indices that reach every quad of a section: {@link TerrainIndices}.
- */
+
 @Mixin(value = WorldRenderer.class, remap = false)
 public abstract class WorldRendererMixin {
 

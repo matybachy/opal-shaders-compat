@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/glsl/CompilerMacros.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.glsl;
 
 import dev.vitrail.pack.model.ProgramStage;
@@ -9,34 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The macros the compiler defines before the first line of a translated stage, as a pack's
- * conditionals get to see them.
- * <p>
- * glslang writes a preamble ahead of every shader it compiles ({@code TParseVersions::getPreamble}
- * in {@code MachineIndependent/Versions.cpp}), one {@code #define} per extension it supports and a
- * few more, and a pack tests them the way it tests a GL driver's: RenderPearl turns its subgroup
- * lighting on where {@code GL_KHR_shader_subgroup_basic} is defined and includes the buffer that
- * lighting reads under the same test. The include expander decides those tests before the compiler
- * does, and with a table missing these names it dropped the include on a device where the compiler
- * then took the branch.
- * <p>
- * <strong>The list is the shaderc the game ships, asked rather than read off glslang's
- * source.</strong> The preamble depends on the version and profile of the header and on the stage,
- * and every translated stage carries the same header ({@code #version 460 core}, {@link Emitter}),
- * so what is left to vary is the stage. Asked by compiling, in each of the six stages, a unit
- * testing every name the shaderc library carries in a define string, the answer is one set shared
- * by all six, the same under either Vulkan target, plus the one macro naming the stage. It has to
- * be asked through {@code shaderc_compile_into_spv}: the preprocessed text road preprocesses as a
- * vertex stage whatever kind it is handed, and answers {@code GL_VERTEX_SHADER} in every stage. A
- * newer shaderc can add a name, and asking it the same way is how this list is brought level.
- * <p>
- * The table for a stage leaves out what the translator hides from the compiler in that stage
- * ({@link VendorExtensions#absent}), since the compiler then reads those names undefined.
- */
+
 public final class CompilerMacros {
 
-	/** Defined to 1 in every stage. */
+
 	private static final List<String> PREAMBLE = List.of(
 			"GL_AMD_gcn_shader", "GL_AMD_gpu_shader_half_float",
 			"GL_AMD_gpu_shader_half_float_fetch", "GL_AMD_gpu_shader_int16",
@@ -114,10 +90,7 @@ public final class CompilerMacros {
 	private CompilerMacros() {
 	}
 
-	/**
-	 * Every macro the compiler has defined when it reads the first line of a stage, with its value,
-	 * less the ones hidden from it in that stage because the device lacks the extension there.
-	 */
+
 	public static Map<String, String> definedIn(ProgramStage stage) {
 		Map<String, String> defined = new LinkedHashMap<>();
 		for (String name : PREAMBLE) {
@@ -126,10 +99,9 @@ public final class CompilerMacros {
 			}
 		}
 
-		// The Vulkan GLSL version the compiler targets, which it writes whatever the target's own
-		// version is.
+
 		defined.put("VULKAN", "100");
-		// glslang's names for the stages are the enum's, GL_FRAGMENT_SHADER for FRAGMENT.
+
 		defined.put("GL_" + stage.name() + "_SHADER", "1");
 
 		return defined;

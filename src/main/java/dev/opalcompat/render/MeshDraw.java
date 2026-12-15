@@ -18,15 +18,7 @@ import java.util.List;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * What one mesh draw binds. A mesh the game built this frame is copied, since it is closed when the
- * call returns; a {@code VBO} is already on the GPU and only referred to.
- * <p>
- * Binding 0 is the mesh, binding 1 one {@link PackPipeline.Constants} record for what its format has
- * not got, binding 2 (only where a program reads them and the vertices are at hand)
- * {@link PackPipeline.Derived}: the owner's ids, the middle of the quad's sprite, its tangent. A vanilla
- * format has no room for those, and a batch mixes owners, so they cannot be one record per draw.
- */
+
 final class MeshDraw {
 	private final long vertexBuffer;
 	private final long vertexOffset;
@@ -49,12 +41,7 @@ final class MeshDraw {
 		this.derived = derived;
 	}
 
-	/**
-	 * Null for an empty mesh.
-	 *
-	 * @param derivedReads what of {@link PackPipeline.Derived} the programs drawing it read, as its {@code READS_}
-	 *                     bits; nought for none, where no derived stream is built
-	 */
+
 	static MeshDraw immediate(FrameArena arena, MeshData.DrawState state, ByteBuffer sourceVertices,
 			ByteBuffer sourceIndices, DrawIds[] ids, int derivedReads, float lineWidth) {
 		int vertices = state.vertexCount();
@@ -62,7 +49,7 @@ final class MeshDraw {
 		int vertexBytes = Math.multiplyExact(vertices, state.format().getVertexSize());
 		FrameArena.Slice vertexSlice = copyBytes(arena, sourceVertices, vertexBytes);
 		FrameArena.Slice constants = constants(arena, lineWidth);
-		// Worked out from the copy, the same bytes, which is mapped memory read where it lies.
+
 		FrameArena.Slice derived = derivedReads != 0 ? derive(arena, state, vertexSlice, ids, derivedReads) : null;
 		if (sourceIndices != null) {
 			int count = state.indexCount();
@@ -75,19 +62,14 @@ final class MeshDraw {
 		return automatic(arena, state.mode(), vertices, vertexSlice.buffer(), vertexSlice.offset(), constants, derived);
 	}
 
-	/** The same vertices, drawn through other indices: one run of a batch that mixes owners. */
+
 	MeshDraw withIndices(FrameArena arena, ByteBuffer indices, int indexCount) {
 		FrameArena.Slice slice = copyBytes(arena, indices, Math.multiplyExact(indexCount, Integer.BYTES));
 		return new MeshDraw(this.vertexBuffer, this.vertexOffset, slice.buffer(), slice.offset(), VK_INDEX_TYPE_UINT32,
 				indexCount, this.constants, this.derived);
 	}
 
-	/**
-	 * A {@code VBO}'s geometry: its own buffers, read where they are.
-	 *
-	 * @param indices    its index buffer, or null where it is drawn in order
-	 * @param indexCount how many of them, or how many vertices where it is drawn in order
-	 */
+
 	static MeshDraw stored(FrameArena arena, long vertexBuffer, long vertexOffset, IndexBuffer indices, int indexCount,
 			float lineWidth) {
 		FrameArena.Slice constants = constants(arena, lineWidth);
@@ -105,7 +87,7 @@ final class MeshDraw {
 		};
 	}
 
-	/** The shared index buffers VulkanMod's own draws use, with its own counts ({@code Drawer.draw}). */
+
 	private static MeshDraw automatic(FrameArena arena, VertexFormat.Mode mode, int vertices, long vertexBuffer,
 			long vertexOffset, FrameArena.Slice constants, FrameArena.Slice derived) {
 		Drawer drawer = Renderer.getDrawer();
@@ -148,7 +130,7 @@ final class MeshDraw {
 				constants, derived);
 	}
 
-	/** Past what the 16 bit quad buffer holds; the 32 bit one has no getter on {@code Drawer}. */
+
 	private static FrameArena.Slice longQuads(FrameArena arena, int vertices, int count) {
 		FrameArena.Slice slice = arena.allocate(Math.multiplyExact(count, Integer.BYTES));
 		IntBuffer out = slice.bytes().asIntBuffer();
@@ -167,13 +149,13 @@ final class MeshDraw {
 		return slice;
 	}
 
-	/** Iris's stand-ins for an attribute the format has not got ({@code VanillaTransformer}). */
+
 	private static FrameArena.Slice constants(FrameArena arena, float lineWidth) {
 		FrameArena.Slice slice = arena.allocate(PackPipeline.Constants.STRIDE);
 		ByteBuffer out = slice.bytes();
 		for (int i = 0; i < 4; i++) out.putFloat(PackPipeline.Constants.COLOR + i * 4, 1.0F);
 		out.putFloat(PackPipeline.Constants.UV0, 0.5F).putFloat(PackPipeline.Constants.UV0 + 4, 0.5F);
-		// OverlayTexture.NO_OVERLAY: the row of the overlay image that tints nothing.
+
 		out.putInt(PackPipeline.Constants.UV1, 0).putInt(PackPipeline.Constants.UV1 + 4, 10);
 		out.putInt(PackPipeline.Constants.UV2, 240).putInt(PackPipeline.Constants.UV2 + 4, 240);
 		out.putFloat(PackPipeline.Constants.NORMAL, 0.0F).putFloat(PackPipeline.Constants.NORMAL + 4, 0.0F)
@@ -186,15 +168,7 @@ final class MeshDraw {
 		return slice;
 	}
 
-	/**
-	 * The derived stream of a mesh, from its copy in the arena.
-	 * <p>
-	 * Every vertex of a block entity the game draws each frame comes through here, twice with the light's map:
-	 * a Create water wheel or a Mekanism wind generator is thousands of them, and they are drawn again however
-	 * still the wheel stands. So the stream is written straight into mapped memory rather than through a
-	 * {@link ByteBuffer}'s checked accessors, the same native-order bytes the buffer wrote, and only what the
-	 * programs read is worked out: a shadow program taking the owner's ids alone gets no tangents.
-	 */
+
 	private static FrameArena.Slice derive(FrameArena arena, MeshData.DrawState state, FrameArena.Slice vertices,
 			DrawIds[] ids, int reads) {
 		int count = state.vertexCount();
@@ -216,16 +190,7 @@ final class MeshDraw {
 		return slice;
 	}
 
-	/**
-	 * Each quad's sprite middle and, where it is read, tangent. Other primitives keep the stand-ins above.
-	 * <p>
-	 * The tangent of a corner depends on the quad's first three corners and on that corner's own normal, so the
-	 * corners of a flat quad, which carry one normal between them, all get the same word: it is worked out once and
-	 * written four times, and again only where a corner's normal differs from the one before it. The arithmetic is
-	 * the same, in the same order, so the words are the same bits.
-	 *
-	 * @param source the mesh's vertices in mapped memory, from their first byte
-	 */
+
 	private static void fillQuadFrames(long out, MeshData.DrawState state, ByteBuffer source, boolean tangents) {
 		VertexFormat format = state.format();
 		List<String> names = format.getElementAttributeNames();
@@ -261,7 +226,7 @@ final class MeshDraw {
 			float u1 = MemoryUtil.memGetFloat(c1 + t), v1 = MemoryUtil.memGetFloat(c1 + t + 4);
 			float u2 = MemoryUtil.memGetFloat(c2 + t), v2 = MemoryUtil.memGetFloat(c2 + t + 4);
 			float u3 = MemoryUtil.memGetFloat(c3 + t), v3 = MemoryUtil.memGetFloat(c3 + t + 4);
-			// Summed from nought corner by corner, as it always was: the same float, to the last bit.
+
 			float midU = 0.0F;
 			float midV = 0.0F;
 			midU += u0 * 0.25F;
@@ -283,7 +248,7 @@ final class MeshDraw {
 			boolean hasFace = n < 0 && EntityFrame.faceNormal(face, x0, y0, z0, x1, y1, z1, x2, y2, z2,
 					MemoryUtil.memGetFloat(c3 + p), MemoryUtil.memGetFloat(c3 + p + 4), MemoryUtil.memGetFloat(c3 + p + 8));
 			int tangent = 0;
-			// NaN matches nothing, so the first corner is always worked out.
+
 			float lastX = Float.NaN;
 			float lastY = Float.NaN;
 			float lastZ = Float.NaN;

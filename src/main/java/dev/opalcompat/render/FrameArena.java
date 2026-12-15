@@ -9,10 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Host-visible memory handed out front to back, retained until VulkanMod reuses the frame slot. Grows
- * by a page instead of failing: how many draws a level makes is not known ahead of it.
- */
+
 final class FrameArena implements AutoCloseable {
 	private final int pageBytes;
 	private final int usage;
@@ -30,7 +27,7 @@ final class FrameArena implements AutoCloseable {
 		this.alignment = alignment;
 	}
 
-	/** Call only after the frame slot's fence has been waited by VulkanMod. */
+
 	void begin(int frame) {
 		this.pages = this.frames.computeIfAbsent(frame, unused -> new ArrayList<>());
 		this.pages.forEach(HostBuffer::rewind);

@@ -17,11 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * What the machine is, as packs branch on it: {@code MC_VERSION}, the GPU vendor, the mip level and the
- * biome symbols. Follows Vitrail's {@code render/PackDefines}. Has to be installed before a pack is
- * opened, because the settings copy this table when they are read.
- */
+
 final class Machine {
 
 	private Machine() {
@@ -31,7 +27,7 @@ final class Machine {
 		String vendor = DeviceManager.device == null ? "" : DeviceManager.device.vendorIdString;
 		String renderer = DeviceManager.device == null ? "" : DeviceManager.device.deviceName;
 		int mipmap = Minecraft.getInstance().options.mipmapLevels().get();
-		// Named so the Biomes class has initialised, and every biome has gone past BiomeClassifier.record.
+
 		Objects.requireNonNull(Biomes.THE_VOID);
 		Map<String, Integer> biomes = new LinkedHashMap<>();
 		List<String> names = BiomeClassifier.names();

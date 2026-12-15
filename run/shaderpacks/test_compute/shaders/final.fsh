@@ -1,6 +1,6 @@
 #version 430 compatibility
-// The scene with red and blue swapped; along the bottom edge, four squares, green where a compute did its part:
-// markImage from prepare, then setup's, begin's and final's values in the buffer.
+
+
 uniform sampler2D colortex2;
 uniform sampler2D markSampler;
 layout(std430, binding = 0) buffer Marks { float setupValue; float beginValue; float finalValue; };

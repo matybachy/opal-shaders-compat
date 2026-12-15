@@ -26,7 +26,7 @@ public abstract class EntityRenderDispatcherMixin {
 		}
 	}
 
-	/** A pack's name for the fire on a burning mob ({@code entity_flame}), as Iris gives it. */
+
 	@WrapMethod(method = "renderFlame")
 	private void opalcompat$flameIds(PoseStack poses, MultiBufferSource buffers, Entity entity, Quaternionf rotation,
 			Operation<Void> original) {
@@ -38,7 +38,7 @@ public abstract class EntityRenderDispatcherMixin {
 		}
 	}
 
-	/** Without this the blob would also go into the shadow map, as one more caster flat on the ground. */
+
 	@Inject(method = "renderShadow", at = @At("HEAD"), cancellable = true)
 	private static void opalcompat$noBlobUnderShadowMap(CallbackInfo ci) {
 		if (PackRenderer.drawsShadowMap()) ci.cancel();

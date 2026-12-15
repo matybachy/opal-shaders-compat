@@ -10,11 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * DH's render thread tasks. Its upload of a section's buffers runs on the thread that queues it where VulkanMod's transfer
- * queue can take it ({@code LodTransfer}), instead of waiting for the next frame. What still runs here has a budget of its
- * own a frame, and its uploads go out together: {@link LodUploads}.
- */
+
 @Pseudo
 @Mixin(targets = "com.seibel.distanthorizons.core.render.RenderThreadTaskHandler", remap = false)
 public abstract class DhRenderTasksMixin {
@@ -27,7 +23,7 @@ public abstract class DhRenderTasksMixin {
 	@Inject(method = "queueRunningOnRenderThread", at = @At("HEAD"), cancellable = true)
 	private void opalcompat$whereQueued(String name, Runnable task, CallbackInfo ci) {
 		if (LodTransfer.takes(name)) {
-			// DH's own wrapper: what a task throws is logged as it would be on the render thread.
+
 			new RenderThreadTaskHandler.QueuedRunnable(name, task, null).run();
 			ci.cancel();
 		}

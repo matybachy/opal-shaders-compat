@@ -8,10 +8,7 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Splits one batch into consecutive runs of entity and block entity triangles, without reordering them:
- * the game's shared buffers take both, and the two have programs of their own.
- */
+
 final class MixedMesh {
 	private static final int[] QUAD = {0, 1, 2, 0, 2, 3};
 
@@ -21,7 +18,7 @@ final class MixedMesh {
 	private MixedMesh() {
 	}
 
-	/** What the whole batch is: one of the two, or {@code null} if it holds both. */
+
 	static DrawIds.Kind kindOf(DrawIds[] ids, int vertices) {
 		if (ids == null) return DrawIds.Kind.NONE;
 		DrawIds.Kind found = DrawIds.Kind.NONE;
@@ -35,7 +32,7 @@ final class MixedMesh {
 		return found;
 	}
 
-	/** Empty if the batch cannot be split, which its caller answers by drawing it whole. */
+
 	static List<Run> split(MeshData mesh, DrawIds[] ids) {
 		MeshData.DrawState state = mesh.drawState();
 		if (ids == null || ids.length != state.vertexCount()) return List.of();

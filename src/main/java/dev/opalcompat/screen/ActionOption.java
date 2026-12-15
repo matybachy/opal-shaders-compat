@@ -9,10 +9,7 @@ import net.vulkanmod.vulkan.util.ColorUtil;
 
 import java.util.function.Supplier;
 
-/**
- * A row of VulkanMod Reforged's settings lists that does something when clicked, or with no action only says something.
- * It holds no value, so nothing waits for Apply.
- */
+
 public final class ActionOption extends Option<Boolean> {
 
 	private final Runnable action;

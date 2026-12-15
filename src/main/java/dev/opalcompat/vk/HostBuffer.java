@@ -12,10 +12,7 @@ import java.nio.LongBuffer;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * A host visible, coherent, persistently mapped buffer handed out front to back within a frame.
- * One per frame in flight, rewound when that frame begins again.
- */
+
 public final class HostBuffer implements AutoCloseable {
 
 	private final long buffer;
@@ -58,7 +55,7 @@ public final class HostBuffer implements AutoCloseable {
 		return offset + bytes <= this.size;
 	}
 
-	/** Space for {@code bytes}, aligned; returns the offset into the buffer. */
+
 	public long allocate(int bytes) {
 		long offset = (this.head + this.alignment - 1) / this.alignment * this.alignment;
 		if (offset + bytes > this.size) {

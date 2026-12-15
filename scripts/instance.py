@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """A clean NeoForge client outside the dev run, for testing the built jar.
 
   scripts/instance.py create NAME          install NeoForge into test-instance/NAME
@@ -36,7 +36,7 @@ import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# The version the instance is created with; Opal and Vectors ask for 21.1.259 or newer.
+
 NEOFORGE = "21.1.265"
 MINECRAFT = "1.21.1"
 JAVA_HOME = pathlib.Path(os.environ.get("VITRAILVK_JAVA", r"C:\Program Files\Zulu\zulu-21"))
@@ -101,7 +101,6 @@ def install(name, renderer="vulkan", extra=()):
     print("installed", built.name)
 
 
-# VulkanMod Reforged's own, without any pack: see PORTING.md.
 BASELINE = {"VUID-vkQueueSubmit-pSignalSemaphores-00067", "VUID-vkDestroyDevice-device-05137"}
 
 
@@ -209,9 +208,9 @@ def run(name, args):
     for version in (vanilla, neoforge):
         for entry in version["libraries"]:
             if allowed(entry):
-                # A later entry replaces the same library of another version, as the launcher does.
+
                 seen[":".join(entry["name"].split(":")[:2] + entry["name"].split(":")[3:])] = library_path(home, entry)
-    # Under the version's own name, which is what ignoreList keeps out of the module layer: the patched game comes from libraries.
+
     named = home / "versions" / f"neoforge-{neoforge_version}" / f"neoforge-{neoforge_version}.jar"
     if not named.exists():
         shutil.copy2(client, named)
@@ -283,12 +282,12 @@ def run(name, args):
         })
     command = [str(JAVA)] + jvm + fill(vanilla["arguments"]["jvm"]) + fill(neoforge["arguments"]["jvm"])
     command += [neoforge["mainClass"]] + fill(vanilla["arguments"]["game"]) + fill(neoforge["arguments"]["game"])
-    # The launcher hands the vanilla arguments that take a value in pairs; a feature flag lost its value with fill().
+
     (out / "command.txt").write_text("\n".join(command))
     console = open(out / "console.log", "w", encoding="utf-8")
     started = time.time()
     process = subprocess.Popen(command, cwd=home, env=env, stdout=console, stderr=subprocess.STDOUT)
-    # The autotest's watchdog only starts with the mods; a game stuck on the mod loading error screen never gets that far.
+
     try:
         code = process.wait(int(args.timeout) + 120)
     except subprocess.TimeoutExpired:

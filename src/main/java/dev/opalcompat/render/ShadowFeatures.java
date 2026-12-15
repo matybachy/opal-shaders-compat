@@ -23,10 +23,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Submits visible entities and block entities into the light's mesh pass. The walk follows Iris 1.21.1
- * ({@code shadows/ShadowRenderer.renderEntities}, {@code renderBlockEntities}). LGPL-3.0, see NOTICE.
- */
+
 final class ShadowFeatures {
 	private ShadowFeatures() {
 	}
@@ -60,7 +57,7 @@ final class ShadowFeatures {
 							|| !mc.getEntityRenderDispatcher().shouldRender(entity, frustum, position.x, position.y, position.z)) continue;
 					entities.add(entity);
 				}
-				// One buffer per render type: entities of a type together draw far fewer batches.
+
 				entities.sort(Comparator.comparingInt(entity -> entity.getType().hashCode()));
 				for (Entity entity : entities) {
 					float tick = timer.getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(entity));
@@ -100,7 +97,7 @@ final class ShadowFeatures {
 		}
 	}
 
-	/** {@code shadowPlayer} without {@code shadowEntities}: the player and what rides with it. */
+
 	private static List<Entity> withRiders(Entity player) {
 		List<Entity> entities = new ArrayList<>(player.getPassengers());
 		if (player.getVehicle() != null) entities.add(player.getVehicle());

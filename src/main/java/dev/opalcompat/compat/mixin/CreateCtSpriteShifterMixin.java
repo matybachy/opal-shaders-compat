@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.Map;
 
-/** Create's {@code CTSpriteShifter.getCT}, which addons call from their constructors, caches in a static {@code HashMap}: {@link CreateSprites}. */
+
 @Pseudo
 @Mixin(targets = "com.simibubi.create.foundation.block.connected.CTSpriteShifter", remap = false)
 public abstract class CreateCtSpriteShifterMixin {

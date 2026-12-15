@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/glsl/VolumeFlattening.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.glsl;
 
 import dev.vitrail.glsl.GlslLexer.Kind;
@@ -18,50 +18,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * The volumes a pack ships, laid out flat, and every read of one sent through a helper.
- * <p>
- * A three dimensional sampler is refused by the game's own compiler wherever it is declared, read
- * or not, so a pack that ships one has to be rewritten rather than served. The declaration becomes
- * a {@code sampler2D} over an atlas of slices and each lookup becomes a helper that reads two of
- * them and mixes them, which is one rewrite over the token list with a table of what it found.
- * <p>
- * Apart because what it needs is its own and narrow: the tokens, the unit's liveness, the volumes
- * the pack declared and the two tables of macro names, since a pack reads a volume through an
- * alias as readily as through the name it declared. The volumes are copied; the two tables are
- * the translator's own, empty when this is made and filled by the pass that collects the macro
- * names, which runs before {@link #flatten} does. What it leaves behind is the helpers the
- * header owes and the two counts that say a name could not be moved.
- */
+
 final class VolumeFlattening {
 
-	/** What a lookup on a volume the pack ships is called once the volume has been laid out flat. */
+
 	private static final String VOLUME_LOOKUP = "ofTexture3D_";
 
-	/** The number of arguments {@link GlslTranslator#LOOKUP} takes where it reads a volume. */
+
 	private static final int LOOKUP_ARGUMENTS = 2;
 
-	/**
-	 * The same with a level or a bias behind it, which is how iterationT reads all three of its
-	 * volumes: {@code textureLod(colortex8, uvw, 0.0)}. An atlas carries one level, so what that
-	 * third argument asks for is what it gets whatever it says.
-	 */
+
 	private static final int LEVELLED_ARGUMENTS = 3;
 
 	private final TokenStream tokens;
 	private final ExpandedUnit unit;
 
-	/**
-	 * The volumes the pack ships and this engine serves flat, by the name the pack samples them
-	 * under. Empty everywhere but the two packs of the corpus that ship one.
-	 */
+
 	private final Map<String, VolumeAtlas> volumes;
 
-	/** Names the pack defines as macros, and the ones standing for exactly one other name. */
+
 	private final Set<String> packMacros;
 	private final Map<String, String> macroAliases;
 
-	/** The volumes this unit reads, and so the helpers its header owes, by the pack's own name. */
+
 	private final Map<String, VolumeAtlas> readVolumes = new LinkedHashMap<>();
 
 	private int volumeLookups;
@@ -76,50 +55,22 @@ final class VolumeFlattening {
 		this.macroAliases = macroAliases;
 	}
 
-	/** The volumes really read, and so the helpers the header owes, by the pack's own name. */
+
 	Map<String, VolumeAtlas> read() {
 		return this.readVolumes;
 	}
 
-	/** How many lookups were moved onto a helper. */
+
 	int lookups() {
 		return this.volumeLookups;
 	}
 
-	/** How many volumes were left exactly as the pack wrote them, and so left the program refused. */
+
 	int leftAlone() {
 		return this.volumesLeftAlone;
 	}
 
-	/**
-	 * Moves every volume the pack ships onto a flat atlas: the declaration to a {@code sampler2D}
-	 * under a forged name, and each lookup to a helper that reads two slices and mixes them.
-	 * <p>
-	 * <strong>The declaration is what has to go, not the lookup.</strong> A name is judged on its
-	 * declared type: {@link dev.vitrail.pack.target.SamplerTypes} refuses a program for a
-	 * {@code sampler3D} nothing stands behind, and the reflection lists a module's whole resource
-	 * list at optimisation level zero, so one declared in a shared include and never read costs the
-	 * program its pipeline exactly as one sampled on every pixel does. Supplying a real volume is
-	 * not the way out here either: a texture a pack ships is uploaded flat and there is no 3D view
-	 * to put behind the name. The game's own walk no longer refuses the type,
-	 * {@code GlslCompilerMixin} making {@code GlslCompiler.addToBindGroup} read {@code SpvDim3D} as
-	 * {@code SpvDim2D} for the volumes an {@code image} directive fills.
-	 * <p>
-	 * <strong>Every program carrying the declaration is rewritten, and Iris rewrites only the stage
-	 * the directive names.</strong> Its {@code TextureTransformer} runs per stage, so under it
-	 * Mellow's composites and its final keep a live {@code sampler3D colortex6} bound to nothing,
-	 * which GL tolerates and Vulkan does not. Renaming everywhere invents nothing: the pack has
-	 * named exactly one file for that identifier, with its shape, its size and its format written
-	 * out, and that file is what every one of those declarations was going to read.
-	 * <p>
-	 * Nothing is moved unless everything can be. A name this unit reaches any other way than as
-	 * {@code texture(name, vec3)} or {@code textureLod(name, vec3, level)}, the name being the
-	 * declared one or a macro the unit defines as exactly that name, is counted and left exactly as
-	 * it stands, declaration included, so the program stays refused with the message it had. The
-	 * levelled form is not a nicety: iterationT writes every one of its reads that way, and reading
-	 * only the plain one left five of its passes refused while all three of its volumes were laid
-	 * out and uploaded.
-	 */
+
 	void flatten() {
 		if (this.volumes.isEmpty()) {
 			return;
@@ -130,9 +81,8 @@ final class VolumeFlattening {
 	}
 
 	private void flattenOne(String name, VolumeAtlas atlas, int[] lines) {
-		// The name token of a declaration, and the pair of tokens each lookup rewrites: the callee
-		// and the argument. Held rather than found again below, so that what is rewritten is what
-		// was judged.
+
+
 		List<Integer> declarations = new ArrayList<>();
 		Map<Integer, Integer> lookups = new LinkedHashMap<>();
 		boolean elsewhere = this.packMacros.contains(name);
@@ -146,9 +96,8 @@ final class VolumeFlattening {
 			}
 
 			if (token.directive() != null) {
-				// The preprocessor's own lines: an alias being defined or tested is its business,
-				// and the name standing as an alias's replacement text IS the alias. The name on
-				// any other directive is a use this pass cannot follow.
+
+
 				if (token.text().equals(name) && !aliasBody(index)) {
 					elsewhere = true;
 				}
@@ -166,8 +115,7 @@ final class VolumeFlattening {
 			}
 		}
 
-		// A unit that reads the name without declaring it has been handed the sampler by something
-		// this pass has not seen, so there is nothing here to rename it against.
+
 		if (declarations.isEmpty()) {
 			return;
 		}
@@ -194,7 +142,7 @@ final class VolumeFlattening {
 		}
 	}
 
-	/** The name and every macro the unit defines as exactly that name, aliases of aliases included. */
+
 	private Set<String> spellingsOf(String name) {
 		Set<String> spellings = new HashSet<>();
 		spellings.add(name);
@@ -211,10 +159,7 @@ final class VolumeFlattening {
 		return spellings;
 	}
 
-	/**
-	 * Whether this token, on a directive, is the whole replacement text of a macro standing for it:
-	 * the {@code depthtex0} of {@code #define ATMOSPHERE_SCATTERING_LUT depthtex0}.
-	 */
+
 	private boolean aliasBody(int index) {
 		for (int scan = index - 1; scan >= 0; scan--) {
 			Token token = this.tokens.get(scan);
@@ -229,13 +174,7 @@ final class VolumeFlattening {
 		return false;
 	}
 
-	/**
-	 * Whether this name is being declared as a uniform of a three dimensional shape here.
-	 * <p>
-	 * The {@code uniform} is demanded and the type is not enough on its own: a function taking a
-	 * {@code sampler3D} parameter of the same name declares a name inside its own body, and renaming
-	 * that would leave the body reading a parameter nobody passes.
-	 */
+
 	private boolean volumeDeclaration(int index) {
 		int type = this.tokens.significantBefore(index);
 		if (type < 0 || this.tokens.get(type).kind() != Kind.IDENTIFIER
@@ -251,14 +190,7 @@ final class VolumeFlattening {
 		return cursor >= 0 && this.tokens.get(cursor).identifier("uniform");
 	}
 
-	/**
-	 * The lookup this name is the first argument of, or -1 when it is reached any other way.
-	 * <p>
-	 * The argument count is checked as well as the name, and both counts are served because the
-	 * helper is emitted twice over: a level or a bias asks for something an atlas of one level
-	 * answers the same way, where a fourth argument is an offset in texels of a volume this has
-	 * laid out flat and could not honour.
-	 */
+
 	private int plainLookup(int index) {
 		int open = this.tokens.significantBefore(index);
 		if (open < 0 || !this.tokens.get(open).operator("(")) {
@@ -281,7 +213,7 @@ final class VolumeFlattening {
 		return arguments == LOOKUP_ARGUMENTS || arguments == LEVELLED_ARGUMENTS ? callee : -1;
 	}
 
-	/** How many arguments a call holds, counting the commas that belong to it and not to a nested one. */
+
 	private int arguments(int open, int close) {
 		int depth = 0;
 		int count = 1;
@@ -305,22 +237,7 @@ final class VolumeFlattening {
 		return count;
 	}
 
-	/**
-	 * The trilinear read of a volume, over the atlas its slices were laid out in.
-	 * <p>
-	 * The hardware does the two dimensional half: each slice carries one texel of gutter holding
-	 * what lies past its edge, the far edge for a volume that repeats and the edge itself for one
-	 * that clamps, so a bilinear tap at the edge of a tile reads what {@code REPEAT} or
-	 * {@code CLAMP} would have read on a real volume rather than the slice next door. Only the depth
-	 * is done here, two taps and a mix, because nothing interpolates between tiles of an atlas, and
-	 * the slice index repeats or clamps as the pack asked.
-	 * <p>
-	 * The half texel is the whole of the arithmetic: a lookup at {@code u} samples the volume at
-	 * {@code u * size - 0.5} in texels, and the atlas coordinate has to land on the same pair of
-	 * texels the hardware would have blended. Every constant here comes from {@link VolumeAtlas} so
-	 * that this and the upload cannot drift apart; a layout written twice reads as noise, and noise
-	 * that is wrong looks exactly like noise that is right.
-	 */
+
 	static List<String> helper(String name, VolumeAtlas atlas) {
 		String depth = whole(atlas.depth());
 		String last = Integer.toString(atlas.depth() - 1);
@@ -352,11 +269,7 @@ final class VolumeFlattening {
 		lines.add("\treturn mix(texture(ofMap, ofA), texture(ofMap, ofB), clamp(ofZ - ofBase, 0.0, 1.0));");
 		lines.add("}");
 
-		// The levelled form, which is what every read of iterationT's three volumes is written as.
-		// It drops the level rather than passing it on, and that is exact rather than a shortcut:
-		// the atlas is allocated with one level, so the only level any of these reads could ever
-		// have landed on is the one this reads. A bias behind texture() arrives here too, and a
-		// bias on a texture with no chain is worth exactly as much.
+
 		lines.add("vec4 " + VOLUME_LOOKUP + name + "(sampler2D ofMap, vec3 ofAt, float ofLevel) {");
 		lines.add("\treturn " + VOLUME_LOOKUP + name + "(ofMap, ofAt);");
 		lines.add("}");
@@ -364,7 +277,7 @@ final class VolumeFlattening {
 		return lines;
 	}
 
-	/** An integer as a GLSL float literal, spelled by hand so that no locale can put a comma in it. */
+
 	private static String whole(int value) {
 		return value + ".0";
 	}

@@ -1,22 +1,12 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/values/MatrixValues.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.values;
 
 import dev.vitrail.uniform.UniformCatalog;
 import dev.vitrail.uniform.UniformShape;
 
-/**
- * The gbuffer matrices, this frame's and the previous one's.
- * <p>
- * Every projection published here is the OpenGL form, converted from the matrix the pipeline draws
- * with, and every inverse is the inverse of what was published rather than the conversion of an
- * inverse. Those two are different matrices and only one of them sends a point back where it came
- * from, which is what a reprojection is.
- * <p>
- * All six are pass throughs, and that is the point of the split: the work needs a matrix captured
- * off the running game and a memory of the frame before, and a source is allowed neither.
- */
+
 public final class MatrixValues {
 
 	private MatrixValues() {

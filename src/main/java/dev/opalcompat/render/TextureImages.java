@@ -26,11 +26,7 @@ import java.util.Map;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * Files named by texture.* and customTexture.*, with the same override rules as translation. That game
- * textures are fetched at each bind follows Iris 1.21.1 ({@code pipeline/CustomTextureManager}).
- * LGPL-3.0, see NOTICE.
- */
+
 final class TextureImages implements AutoCloseable {
 
 	private final PackTextures declared;
@@ -49,8 +45,8 @@ final class TextureImages implements AutoCloseable {
 			Map<String, VolumeAtlas> atlases = this.declared.volumes();
 			for (PackTexture texture : this.declared.supplied()) {
 				if (texture.gameResource()) continue;
-				// What cannot be read reads as black (resolve), as Iris goes on without it: one lookup table
-				// should not cost the whole pack.
+
+
 				Path file = pack.source().file(texture.path()).orElse(null);
 				if (file == null) {
 					OpalCompat.LOGGER.warn("[pack] texture {} is missing", texture.path());
@@ -65,7 +61,7 @@ final class TextureImages implements AutoCloseable {
 					PackTexture.Raw raw = texture.raw().orElseThrow();
 					VolumeAtlas atlas = atlases.get(texture.sampler());
 					if (raw.shape() == PackTexture.Shape.TEXTURE_3D && atlas != null) {
-						// Translation moves these onto a forged sampler2D name; use precisely its layout.
+
 						if (this.volumes.containsKey(SamplerPlan.forged(texture.sampler()))) continue;
 						image = upload(2, atlas.atlasWidth(), atlas.atlasHeight(), format(atlas.type()),
 								atlas.spread(pack.source().head(file, raw.bytes())), texture.blur(), true);
@@ -74,7 +70,7 @@ final class TextureImages implements AutoCloseable {
 						boolean line = raw.shape() == PackTexture.Shape.TEXTURE_1D;
 						PackTexture.Raw flat = line ? new PackTexture.Raw(PackTexture.Shape.TEXTURE_2D,
 								raw.internalFormat(), raw.sizeX(), 1, 0, raw.pixelFormat(), raw.pixelType()) : raw;
-						// Packed, BGR and integer texels and rectangle coordinates have no conversion yet.
+
 						if (!RawImage.serves(flat)) {
 							OpalCompat.LOGGER.warn("[pack] raw texture not served, it reads as black: {}", texture.describe());
 							continue;
@@ -119,7 +115,7 @@ final class TextureImages implements AutoCloseable {
 		return image;
 	}
 
-	/** A stand-in of the right shape: binding a 2D view to a {@code sampler3D} is undefined, not merely wrong. */
+
 	PackImage blank(int dimensions) {
 		return switch (dimensions) {
 			case 1 -> this.blackLine;
@@ -135,7 +131,7 @@ final class TextureImages implements AutoCloseable {
 		PackTexture texture = this.declared.resolve(stage, sampler).orElse(null);
 		if (texture == null) return this.declared.suppliedTo(stage).contains(sampler) ? this.black : null;
 		if (!texture.gameResource()) return this.images.getOrDefault(texture, this.black);
-		// Iris CustomTextureManager re-fetches game textures at each bind, including stitched atlases.
+
 		ResourceLocation location = ResourceLocation.parse(texture.path());
 		var held = Minecraft.getInstance().getTextureManager().getTexture(location);
 		GlTexture gl = held == null ? null : GlTexture.getTexture(held.getId());

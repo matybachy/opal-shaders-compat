@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/texture/CustomImageView.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.texture;
 
 import dev.vitrail.pack.model.TargetFormat;
@@ -10,11 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * A typed view of a custom image, carried in its translated resource name.
- * The name survives the translation and module caches, so a warm load binds the same view as a
- * cold one without relying on a side effect of translation. The image itself keeps its identity.
- */
+
 public record CustomImageView(String original, TargetFormat format) {
 
 	private static final String PREFIX = "ofCustomImageView_";
@@ -30,7 +26,7 @@ public record CustomImageView(String original, TargetFormat format) {
 		if (!name.startsWith(PREFIX)) {
 			return Optional.empty();
 		}
-		// Match the whole format prefix: snorm names contain an underscore themselves.
+
 		for (TargetFormat format : FORMATS) {
 			String head = PREFIX + CustomImages.glslLayout(format) + "_";
 			if (name.startsWith(head) && name.length() > head.length()) {
@@ -40,12 +36,12 @@ public record CustomImageView(String original, TargetFormat format) {
 		return Optional.empty();
 	}
 
-	/** All formats here are uncompressed colour formats; their compatibility class is their size. */
+
 	public static boolean compatible(TargetFormat base, TargetFormat view) {
 		return base.bytesPerPixel() == view.bytesPerPixel();
 	}
 
-	/** The format the shader asks for, or empty when the base view already has the right type. */
+
 	public static Optional<TargetFormat> requested(TargetFormat base, String type, String layout) {
 		if (layout != null && !layout.isEmpty()) {
 			return Arrays.stream(TargetFormat.values())
@@ -56,8 +52,8 @@ public record CustomImageView(String original, TargetFormat format) {
 		if (suffix.isEmpty() || base.name().endsWith(suffix)) {
 			return Optional.empty();
 		}
-		// Integer samplers have no GLSL layout qualifier. Keep their channel widths and signedness;
-		// this is a view of the bits, never a conversion from floats to integer values.
+
+
 		return Arrays.stream(TargetFormat.values())
 				.filter(format -> format.name().endsWith(suffix)
 						&& format.components() == base.components() && compatible(base, format))

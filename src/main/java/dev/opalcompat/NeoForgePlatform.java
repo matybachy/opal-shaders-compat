@@ -8,7 +8,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 
-/** What the code taken from Vitrail asks of the loader, answered by NeoForge. */
+
 final class NeoForgePlatform implements VitrailPlatform {
 
 	private final String modVersion;

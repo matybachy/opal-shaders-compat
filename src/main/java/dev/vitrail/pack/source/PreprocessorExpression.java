@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/source/PreprocessorExpression.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.source;
 
 import java.util.ArrayList;
@@ -9,49 +9,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Evaluates the expression of an {@code #if} or {@code #elif} well enough to decide which
- * branch of a pack is live.
- * <p>
- * <strong>Arithmetic follows C's rules and not the preprocessor's, which is a deliberate
- * divergence from the language and the only one here.</strong> The preprocessor of GLSL works in
- * integers and refuses a fractional number outright; a GL driver takes one and reduces it, so packs
- * ship conditions the language forbids. Clarity writes {@code #if MOTION_BLUR > 0.0} with that
- * setting at 0.5 and Pegasus writes {@code #if SKY_LIGHT_FALLOFF == 1} with the macro at 1.0.
- * Answering those in integers alone truncates 0.5 to nought and switches an effect off in the
- * picture, silently, which is worse than refusing the line.
- * <p>
- * So a value carries whether it is whole, and the promotion is C's: {@code /} and {@code %} divide
- * in integers when both sides are whole and in floating point otherwise, so {@code 7 / 2 == 3}
- * still holds; the shifts and the bitwise operators take whole numbers only and yield no answer on
- * anything else, as C forbids them there; everything else widens as soon as one side is
- * fractional. What a comparison or a logical operator hands back is whole, being nought or one.
- * <p>
- * A name stands for a value, and that value may itself be an expression naming other settings,
- * so evaluating one expression can start another. The budget for that is shared across the
- * whole nest rather than restarting at each hop, because a pack is downloaded content and
- * {@code #define A (B)} beside {@code #define B (A)} would otherwise exhaust the stack. That
- * failure is not catchable where this is called from, so it has to be impossible here.
- * <p>
- * An expression this cannot parse yields no answer rather than false, and the caller is
- * expected to treat that as true. Including code that should have been skipped leaves a
- * compiler error to find; skipping code that should have been included removes a function
- * whose absence surfaces somewhere else entirely.
- */
+
 public final class PreprocessorExpression {
 
-	/** How far one name may lead to another before the nest is called unresolvable. */
+
 	private static final int MAX_RESOLUTION_DEPTH = 8;
 
-	/**
-	 * No real expression nests this deep, and a crafted one must not reach the stack limit. A
-	 * bracket and a prefix operator nest the same way and share the budget, because a bracket
-	 * limit alone bounds nothing: ten thousand exclamation marks in a row cost ten thousand frames
-	 * and no brackets at all.
-	 */
+
 	private static final int MAX_NESTING_DEPTH = 64;
 
-	/** Compiled once: an expression is evaluated for every conditional of every unit of a load. */
+
 	private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/");
 	private static final Pattern LINE_COMMENT = Pattern.compile("//.*");
 
@@ -61,38 +28,17 @@ public final class PreprocessorExpression {
 
 	private int position;
 	private int nesting;
-	/**
-	 * Whether a value could not be worked out: a division by nought, a shift by an absurd amount.
-	 * Forgiven where it happened in an operand the preprocessor never evaluates.
-	 */
+
+
 	private boolean failed;
 
-	/** Whether the text is not an expression at all, which no operator forgives. */
+
 	private boolean malformed;
 
-	/**
-	 * Whether anything the expression read was fractional, which is what the compiler refuses the
-	 * whole line for. Set wherever a value that is not whole is produced or resolved, including in
-	 * an operand a short circuit spares, because the compiler reads the text either way.
-	 */
+
 	private boolean fractional;
 
-	/**
-	 * One value of an expression: what it is worth, and whether it is a whole number.
-	 * <p>
-	 * The flag is not the same question as {@code number == Math.rint(number)}. What decides
-	 * whether a division is C's integer division is how the two operands were WRITTEN, so
-	 * {@code 4.0 / 2} divides in floating point and answers 2.0 while {@code 4 / 2} answers the
-	 * same 2 as a whole number, and only the second may then be shifted.
-	 * <p>
-	 * <strong>A whole number is carried as a {@code long} beside its double and read from there
-	 * whenever both sides are whole</strong>, which is the arithmetic this class did before it
-	 * learned about fractions and which a double cannot do: past two to the fifty-third a double
-	 * has no room for consecutive integers, so {@code 9007199254740993 == 9007199254740992} would
-	 * answer true and {@code 9007199254740993 & 1} would answer nought. Neither reaches a pack, and
-	 * both would be a right answer replaced by a wrong one, which is the shape this repository pays
-	 * for twice over.
-	 */
+
 	private record Scalar(double number, long whole, boolean integral) {
 
 		static Scalar of(long value) {
@@ -122,29 +68,22 @@ public final class PreprocessorExpression {
 		return decide(expression, defines).taken();
 	}
 
-	/**
-	 * What one condition decides, and whether the compiler will take the line at all.
-	 *
-	 * @param taken      the branch this expression opens, or empty where nothing could be worked out
-	 * @param fractional whether the expression read a value that is not a whole number. The
-	 *                   preprocessor of the language refuses such a line outright, so a caller that
-	 *                   writes the text back out has to answer it here instead of passing it on
-	 */
+
 	public record Verdict(Optional<Boolean> taken, boolean fractional) {
 	}
 
-	/** The same as {@link #evaluate}, with what the caller needs to know about the text itself. */
+
 	public static Verdict decide(String expression, Map<String, String> defines) {
 		Reading read = read(expression, defines, 0);
 
 		return new Verdict(read.value().map(Scalar::truth), read.fractional());
 	}
 
-	/** One evaluation: what it came to, and whether anything fractional was read on the way. */
+
 	private record Reading(Optional<Scalar> value, boolean fractional) {
 	}
 
-	/** The numeric answer, which is what a name resolving to an expression needs. */
+
 	private static Reading read(String expression, Map<String, String> defines, int depth) {
 		if (depth > MAX_RESOLUTION_DEPTH) {
 			return new Reading(Optional.empty(), false);
@@ -191,7 +130,7 @@ public final class PreprocessorExpression {
 
 				tokens.add(text.substring(start, i));
 			} else {
-				// Two-character operators first, so that "<=" is never read as "<" then "=".
+
 				if (i + 1 < text.length() && isTwoCharacterOperator(text.substring(i, i + 2))) {
 					tokens.add(text.substring(i, i + 2));
 					i += 2;
@@ -229,13 +168,7 @@ public final class PreprocessorExpression {
 		return false;
 	}
 
-	/**
-	 * The two short-circuit operators. The right operand is always walked, so that its tokens are
-	 * consumed and its syntax still has to hold, but where the left side already decides, what
-	 * the right side failed to work out is forgotten: the preprocessor never evaluates that
-	 * operand, so {@code X != 0 && 100 / X > 5} is false at zero rather than undecidable, and an
-	 * undecidable answer would have put the whole branch back in.
-	 */
+
 	private Scalar logicalOr() {
 		Scalar left = logicalAnd();
 		while (accept("||")) {
@@ -295,10 +228,7 @@ public final class PreprocessorExpression {
 		return left;
 	}
 
-	/**
-	 * The bitwise operators, which C gives whole numbers only. A fractional operand is not rounded
-	 * into one: that would answer a question the language refuses to ask, so it yields no answer.
-	 */
+
 	private Scalar bits(Scalar left, Scalar right, String operator) {
 		if (!left.integral() || !right.integral()) {
 			this.failed = true;
@@ -346,10 +276,7 @@ public final class PreprocessorExpression {
 		}
 	}
 
-	/**
-	 * Two values ordered, in whole numbers where both are whole. Comparing them as doubles instead
-	 * would call two consecutive integers equal above two to the fifty-third, where C does not.
-	 */
+
 	private static int compare(Scalar left, Scalar right) {
 		return left.integral() && right.integral()
 				? Long.compare(left.whole(), right.whole())
@@ -369,10 +296,7 @@ public final class PreprocessorExpression {
 		}
 	}
 
-	/**
-	 * A shift by a negative or absurd amount is undefined in C, so it is not an answer here, and
-	 * neither is a shift of or by anything that is not a whole number.
-	 */
+
 	private Scalar shiftBy(Scalar left, Scalar places, boolean up) {
 		if (!left.integral() || !places.integral()
 				|| places.whole() < 0 || places.whole() > 63) {
@@ -421,14 +345,7 @@ public final class PreprocessorExpression {
 		}
 	}
 
-	/**
-	 * Zero and the one overflowing case are treated as no answer rather than as an exception:
-	 * a pack whose condition cannot be worked out is not a reason to abandon the load.
-	 * <p>
-	 * <strong>Whole against whole divides in whole numbers</strong>, which is C's rule and what
-	 * keeps {@code 7 / 2 == 3} true. As soon as one side is fractional the division is a floating
-	 * one, and the remainder is not defined on those at all.
-	 */
+
 	private Scalar divide(Scalar left, Scalar right, boolean remainder) {
 		if (!right.truth()) {
 			this.failed = true;
@@ -561,11 +478,7 @@ public final class PreprocessorExpression {
 		return Scalar.of(this.defines.containsKey(name));
 	}
 
-	/**
-	 * An identifier stands for whatever it was defined as, and that in turn may be another
-	 * identifier or a whole expression. A name nothing defines is zero, which is what the
-	 * preprocessor does and what lets a pack test a setting it never declared.
-	 */
+
 	private static Reading resolve(String name, Map<String, String> defines, int depth) {
 		if (depth > MAX_RESOLUTION_DEPTH) {
 			return new Reading(Optional.of(Scalar.of(0)), false);
@@ -573,7 +486,7 @@ public final class PreprocessorExpression {
 
 		String value = defines.get(name);
 		if (value == null || value.isBlank()) {
-			// Defined but empty is the usual shape of a switch that is on.
+
 			return new Reading(Optional.of(Scalar.of(defines.containsKey(name))), false);
 		}
 
@@ -587,9 +500,7 @@ public final class PreprocessorExpression {
 			return resolve(trimmed, defines, depth + 1);
 		}
 
-		// An expression keeps its value rather than collapsing to one or zero. A pack that
-		// writes SHADOW_RES as QUALITY * 512 and then compares it against 256 is comparing
-		// sizes, and reducing that to a truth value quietly gives the wrong branch.
+
 		Reading read = read(trimmed, defines, depth + 1);
 
 		return new Reading(Optional.of(read.value().orElse(Scalar.of(1))), read.fractional());
@@ -606,8 +517,7 @@ public final class PreprocessorExpression {
 	private static Optional<Scalar> parseNumber(String token) {
 		boolean hexadecimal = token.length() > 2 && (token.startsWith("0x") || token.startsWith("0X"));
 
-		// The base has to be known before a suffix can be stripped: in hexadecimal, f and F are
-		// digits, and taking them for a float suffix turns 0x1F into 0x1 without a word.
+
 		String suffixes = hexadecimal ? "uUlL" : "uUlLfF";
 		String text = token;
 		while (!text.isEmpty() && suffixes.indexOf(text.charAt(text.length() - 1)) >= 0) {
@@ -623,11 +533,7 @@ public final class PreprocessorExpression {
 				return Optional.of(Scalar.of(Long.parseLong(text.substring(2), 16)));
 			}
 
-			// Kept as it was written and not rounded here, which is the whole of the divergence
-			// this class carries: 0.5 is a half all the way to the comparison that reads it, and
-			// the caller is told the line held one so that it can answer for a compiler that will
-			// not. An exponent makes a number fractional as surely as a point does, 1e3 being a
-			// float in every language that has both.
+
 			if (text.indexOf('.') >= 0 || text.indexOf('e') >= 0 || text.indexOf('E') >= 0) {
 				return Optional.of(Scalar.fraction(Double.parseDouble(text)));
 			}

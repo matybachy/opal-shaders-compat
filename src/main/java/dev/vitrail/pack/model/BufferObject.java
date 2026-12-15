@@ -1,31 +1,20 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/model/BufferObject.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.model;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * One {@code bufferObject.N} directive, as Iris reads it and before anything is allocated.
- * <p>
- * The grammar is Iris's, {@code ShaderProperties} around the {@code bufferObject.} handler: an
- * index, a size in bytes, an optional block name, or the four-word relative form. Twelve is the
- * ceiling Iris enforces. Nothing here touches a device.
- *
- * @see <a href="https://github.com/IrisShaders/Iris">Iris ShaderStorageInfo, LGPL-3.0</a>
- */
+
 public record BufferObject(int index, long size, boolean relative, float scaleX, float scaleY,
 		Optional<String> name) {
 
-	/** Iris refuses an index past twelve; those slots are reserved. */
+
 	public static final int LIMIT = 12;
 
-	/**
-	 * What {@link dev.vitrail.pack.source.ShaderProperties#bufferObjects} answered, including the
-	 * lines that were live and could not be read.
-	 */
+
 	public record Reading(List<BufferObject> buffers, List<String> dropped) {
 
 		public Reading {
@@ -58,7 +47,7 @@ public record BufferObject(int index, long size, boolean relative, float scaleX,
 		}
 	}
 
-	/** One clause for the log, saying the index, the optional name and the size. */
+
 	public String describe() {
 		String size = this.relative
 				? this.size + " bytes per pixel at " + this.scaleX + "x" + this.scaleY
@@ -70,12 +59,7 @@ public record BufferObject(int index, long size, boolean relative, float scaleX,
 				+ " " + size;
 	}
 
-	/**
-	 * One {@code bufferObject.N} value, Iris's word counts, or a reason this line cannot be kept.
-	 * <p>
-	 * Returns null when the buffer was added. Two words or fewer are an absolute size and an
-	 * optional name; four or more are the relative form.
-	 */
+
 	public static String parse(String indexText, String value,
 			Map<Integer, BufferObject> buffers) {
 		int index;

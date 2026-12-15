@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/uniform/expr/kroppeb/stareval/expression/CallExpression.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.uniform.expr.kroppeb.stareval.expression;
 
 import dev.vitrail.uniform.expr.kroppeb.stareval.function.FunctionContext;
@@ -41,15 +41,7 @@ public class CallExpression implements Expression {
 
 	@Override
 	public Expression partialEval(FunctionContext context, FunctionReturn functionReturn) {
-		// the dirty way would be this
-		/*
-			try{
-				this.evaluateTo(context, functionReturn);
-				return this.function.getReturnType().createConstant(functionReturn);
-			}catch(Exception e){
-				return this;
-			}
-		 */
+
 
 		if (this.function.isPure() && isConstant()) {
 			this.evaluateTo(context, functionReturn);

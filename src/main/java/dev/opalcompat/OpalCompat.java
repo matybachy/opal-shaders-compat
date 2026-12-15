@@ -9,10 +9,7 @@ import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Shader packs on VulkanMod Reforged, and what it takes for Opal, Vectors and the mods around them to run in one game. Without
- * VulkanMod there is no Vulkan side and Opal is the renderer: only {@link Compat} runs, so nothing here may name VulkanMod's classes.
- */
+
 @Mod(value = OpalCompat.MOD_ID, dist = Dist.CLIENT)
 public final class OpalCompat {
 

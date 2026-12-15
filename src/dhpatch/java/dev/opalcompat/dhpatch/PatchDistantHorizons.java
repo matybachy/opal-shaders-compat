@@ -28,18 +28,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Writes a copy of the Distant Horizons 3.3.3 jar that selects Blaze3D in its own code rather than in its config, reports
- * Vulkan and calls no OpenGL of its own. The file name, the mod id and the version stay as they are, and so does every
- * entry of the jar these patches do not name.
- * <p>
- * 1.21.1 has no Blaze3D renderer: DH's {@code BlazeDh*} classes in this jar are empty and its {@code DependencySetup}
- * has no definition for that engine. The copy therefore only runs with Opal Compat on VulkanMod Reforged, whose
- * {@code DhDependencySetupMixin} hands DH the Vulkan renderer ahead of that code, and whose {@code DhStartMixin} takes
- * the Iris check at the start out of the way.
- * <p>
- * Every patch must find exactly what it expects, or nothing is written: the tool is only good for this one version.
- */
+
 public final class PatchDistantHorizons {
 
 	private static final String ENGINE = "com/seibel/distanthorizons/api/enums/config/EDhApiRenderingEngine";
@@ -119,13 +108,13 @@ public final class PatchDistantHorizons {
 		ClassNode node = new ClassNode();
 		new ClassReader(bytes).accept(node, 0);
 		patch.accept(node);
-		// Frames and limits as they were: no patch adds a branch or needs more of the stack.
+
 		ClassWriter writer = new ClassWriter(0);
 		node.accept(writer);
 		return writer.toByteArray();
 	}
 
-	/** Each entry as the original had it, down to the time and whether it is compressed. */
+
 	private static void write(ZipOutputStream out, ZipEntry entry, byte[] bytes) throws IOException {
 		ZipEntry copy = new ZipEntry(entry.getName());
 		copy.setTime(entry.getTime());
@@ -160,7 +149,7 @@ public final class PatchDistantHorizons {
 		if (swapped != 1) throw new IllegalStateException(swapped + " reads of " + from + " in " + method.name);
 	}
 
-	/** For a method of no result: its arguments stay as they are, it just returns. */
+
 	private static void emptyBody(MethodNode method) {
 		if (!method.desc.endsWith(")V")) throw new IllegalStateException(method.name + " returns something");
 		method.instructions.clear();
@@ -170,7 +159,7 @@ public final class PatchDistantHorizons {
 		method.maxStack = 0;
 	}
 
-	/** {@code GL33.glGetInteger(GL_FRAMEBUFFER_BINDING)} becomes -1, what DH holds when it has not asked. */
+
 	private static void noFramebufferQuery(MethodNode method) {
 		int replaced = 0;
 		for (AbstractInsnNode insn : method.instructions) {

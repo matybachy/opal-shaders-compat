@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 
-/** One custom image of Opal's, a private record, as {@link CustomImageUnits} reads it. */
+
 @Pseudo
 @Mixin(targets = "dev.opal.client.CustomImages$Image", remap = false)
 public abstract class OpalImageMixin implements CustomImageUnits.Image {

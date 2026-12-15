@@ -1,6 +1,6 @@
-// Taken from Vitrail (https://github.com/avpbynf/Vitrail-Shaders), commit 7a3cdcb,
-// common/src/main/java/dev/vitrail/pack/model/ImageInformation.java. LGPL-3.0, see NOTICE and NOTICE-vitrail.
-// Unchanged unless marked with a "OpalCompat:" comment.
+
+
+
 package dev.vitrail.pack.model;
 
 import java.util.List;
@@ -8,29 +8,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/**
- * One {@code image.NAME} directive, as Iris reads it and before anything is allocated.
- * <p>
- * The grammar is Iris's, {@code ShaderProperties.java} around the {@code image.} handler: a
- * sampler name or {@code none}, a pixel format, an internal format, a pixel type, whether to
- * clear, whether the size is a fraction of the screen, then the dimensions. Sixteen is the
- * ceiling Iris enforces. Nothing here touches a device.
- *
- * @param sampler empty when the pack wrote {@code none}, so the image is stored and never sampled
- * @see <a href="https://github.com/IrisShaders/Iris">Iris, LGPL-3.0</a>
- */
+
 public record ImageInformation(String name, Optional<String> sampler, PackTexture.Shape shape,
 		PixelFormat pixelFormat, TargetFormat.Resolution internalFormat, PixelType pixelType,
 		int width, int height, int depth, boolean clear, boolean relative, float relativeWidth,
 		float relativeHeight) {
 
-	/** Iris refuses a seventeenth. Complementary Ultra sits well under it. */
+
 	public static final int LIMIT = 16;
 
-	/**
-	 * What {@link dev.vitrail.pack.source.ShaderProperties#imageDirectives} answered, including
-	 * the lines that were live and could not be read.
-	 */
+
 	public record Reading(List<ImageInformation> images, List<String> dropped) {
 
 		public Reading {
@@ -43,7 +30,7 @@ public record ImageInformation(String name, Optional<String> sampler, PackTextur
 		}
 	}
 
-	/** One clause for the log, saying the name, the sampler, the shape and the size. */
+
 	public String describe() {
 		String size = this.relative
 				? this.relativeWidth + "x" + this.relativeHeight + " of the screen"
@@ -60,13 +47,7 @@ public record ImageInformation(String name, Optional<String> sampler, PackTextur
 				+ (this.clear ? ", cleared each frame" : "");
 	}
 
-	/**
-	 * One {@code image.NAME} value, Iris's word counts, or a reason this line cannot be kept.
-	 * <p>
-	 * Returns null when the image was added. A size that is not a number is looked up in
-	 * {@code defines}, which is the substitute for Iris running the preprocessor over the file
-	 * before this parser sees a token.
-	 */
+
 	public static String parse(String name, String value, Map<String, String> defines,
 			List<ImageInformation> images) {
 		String[] parts = value.split(" ", -1);
@@ -154,7 +135,6 @@ public record ImageInformation(String name, Optional<String> sampler, PackTextur
 	}
 
 
-	/** A size token, or the same name looked up in the pack's settings when it is not a number. */
 	private static OptionalInt dimension(String token, Map<String, String> defines) {
 		try {
 			return OptionalInt.of(Integer.parseInt(token));

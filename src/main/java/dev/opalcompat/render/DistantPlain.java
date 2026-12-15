@@ -52,17 +52,10 @@ import java.util.Map;
 
 import static org.lwjgl.vulkan.VK10.*;
 
-/**
- * Distant Horizons' far terrain with no shader pack: its own {@code terrain/gl} program on Vulkan, drawn straight into
- * the main image ahead of VulkanMod's chunks, which then cover it. It has a depth image of its own, because its planes
- * have nothing to do with the world's, as on OpenGL. DH does its fog and its far fade afterwards over the whole
- * picture from the depth it drew; here the program works them out per fragment from the same formulas.
- * <p>
- * Loads no class of DH's: what it reads of DH comes in through {@link Values}.
- */
+
 public final class DistantPlain {
 
-	/** What DH's settings say, written into the program's uniform block in this order. */
+
 	public static final class Values {
 		public float worldYOffset;
 		public float microOffset;
@@ -168,10 +161,10 @@ public final class DistantPlain {
 			};
 			""";
 
-	/** The size of {@link #BLOCK}: 80 bytes of matrix and colour, 37 scalars of four, rounded up to a vec4. */
+
 	private static final int BLOCK_BYTES = 240;
 
-	/** DH's {@code terrain/gl/vert.vert}, less its anti-aliasing jitter. */
+
 	private static final String VERTEX = "#version 450\n\n" + BLOCK + """
 
 			layout(set = 0, binding = 1) uniform sampler2D uLightMap;
@@ -225,7 +218,7 @@ public final class DistantPlain {
 			}
 			""";
 
-	/** DH's {@code terrain/gl/frag.frag}, then what its {@code fog/gl/fog.frag} and {@code fade/gl/dh_fade.frag} do. */
+
 	private static final String FRAGMENT = "#version 450\n\n" + BLOCK + """
 
 			layout(set = 0, binding = 2) uniform sampler2D uBlockAtlas;
@@ -374,7 +367,7 @@ public final class DistantPlain {
 	private static final int STRIDE = LodBuffer.STRIDE;
 	private static final int UBO_ALIGNMENT = 256;
 	private static final int UBO_PAGE_BYTES = 16 * UBO_ALIGNMENT;
-	/** Two a level, and a mod may draw the level more than once a frame. */
+
 	private static final int SETS_PER_FRAME = 64;
 
 	private static DistantPlain instance;
@@ -400,18 +393,11 @@ public final class DistantPlain {
 		}
 		this.setLayout = createSetLayout();
 		this.layout = createLayout();
-		// The swap chain's image views die with it, whatever its size: no framebuffer over one may be met again.
+
 		Renderer.getInstance().addOnResizeCallback(this.renderPasses::forgetFramebuffers);
 	}
 
-	/**
-	 * One half of the far terrain, from DH's terrain renderer: the opaque one comes first in a level.
-	 *
-	 * @param atlas    DH's block textures, or null to do without them
-	 * @param corners  xyz of each section's corner relative to the camera
-	 * @param sections the buffers of each section, near to far as DH lists them
-	 * @return whether it was drawn
-	 */
+
 	public static boolean draw(Values values, VulkanImage atlas, boolean opaque, float near, float far, float[] corners,
 			LodBuffer[][] sections, int count) {
 		if (failed || Renderer.skipRendering || !Renderer.isRecording()) return false;
@@ -422,7 +408,7 @@ public final class DistantPlain {
 			instance.half(values, atlas, opaque, near, far, corners, sections, count);
 			return true;
 		} catch (RuntimeException e) {
-			// The world goes on without it: nothing here is worth stopping the game for, or DH's renderer as a whole.
+
 			failed = true;
 			OpalCompat.LOGGER.error("[dh] the far terrain with no shader pack failed; it stays undrawn", e);
 			return false;
@@ -453,7 +439,7 @@ public final class DistantPlain {
 					new long[] {screen.getImageView(), this.depth.getImageView()}, screen.width, screen.height);
 			long pipeline = this.pipelines.computeIfAbsent(renderPass, this::createPipeline);
 
-			// The main image's way up, which VulkanMod's own viewport gives it.
+
 			PackRenderer.beginPass(cmd, stack, renderPass, framebuffer, screen.width, screen.height, true);
 			try {
 				vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
@@ -476,7 +462,7 @@ public final class DistantPlain {
 			} finally {
 				vkCmdEndRenderPass(cmd);
 			}
-			// VulkanMod's chunks go on drawing into this image.
+
 			VkMemoryBarrier.Buffer barrier = VkMemoryBarrier.calloc(1, stack).sType$Default()
 					.srcAccessMask(VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT)
 					.dstAccessMask(VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
@@ -485,7 +471,7 @@ public final class DistantPlain {
 		}
 	}
 
-	/** What this frame slot's last frame used is free again, once per frame: a level drawn twice shares the slot. */
+
 	private void openSlot() {
 		long serial = PackRenderer.frameSerial();
 		if (this.slotSerial == serial) return;
@@ -537,11 +523,7 @@ public final class DistantPlain {
 				.imageLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 	}
 
-	/**
-	 * The frame's camera with DH's planes, depth from 0 to 1. The planes go into the camera's own projection and the walk
-	 * bob on top of that: written into the bobbed matrix they would not be the planes, and the far terrain would not
-	 * sway with the chunks standing in front of it.
-	 */
+
 	private static Matrix4f combined(float near, float far) {
 		Matrix4f matrix = new Matrix4f(LevelCapture.cleanProjection());
 		matrix.m02(0.0F);
@@ -551,7 +533,7 @@ public final class DistantPlain {
 		return matrix.mul(LevelCapture.bob()).mul(LevelCapture.modelView());
 	}
 
-	/** The game's own light map, the same picture DH keeps a copy of on OpenGL. Asked for as {@code PackRenderer} asks. */
+
 	private static VulkanImage lightmap() {
 		LightTexture light = Minecraft.getInstance().gameRenderer.lightTexture();
 		light.turnOnLightLayer();
@@ -595,7 +577,7 @@ public final class DistantPlain {
 		try (MemoryStack stack = MemoryStack.stackPush()) {
 			VkPipelineLayoutCreateInfo info = VkPipelineLayoutCreateInfo.calloc(stack).sType$Default()
 					.pSetLayouts(stack.longs(this.setLayout))
-					// The section's corner, a vec3.
+
 					.pPushConstantRanges(VkPushConstantRange.calloc(1, stack).stageFlags(VK_SHADER_STAGE_VERTEX_BIT).offset(0).size(16));
 			LongBuffer handle = stack.mallocLong(1);
 			Vk.check(vkCreatePipelineLayout(Vk.device(), info, null, handle), "vkCreatePipelineLayout");
@@ -616,10 +598,7 @@ public final class DistantPlain {
 		}
 	}
 
-	/**
-	 * Both halves draw alike, as on OpenGL: depth tested and written, the back culled. Blending is on for the opaque
-	 * half as well, for the far fade, whose alpha is all it ever gets there.
-	 */
+
 	private long createPipeline(long renderPass) {
 		try (MemoryStack stack = MemoryStack.stackPush()) {
 			VkPipelineShaderStageCreateInfo.Buffer stages = VkPipelineShaderStageCreateInfo.calloc(2, stack);
@@ -640,7 +619,7 @@ public final class DistantPlain {
 			VkPipelineViewportStateCreateInfo viewport = VkPipelineViewportStateCreateInfo.calloc(stack).sType$Default()
 					.viewportCount(1).scissorCount(1);
 			VkPipelineRasterizationStateCreateInfo raster = VkPipelineRasterizationStateCreateInfo.calloc(stack).sType$Default()
-					// The viewport is flipped, so GL's counter-clockwise is still counter-clockwise here.
+
 					.polygonMode(VK_POLYGON_MODE_FILL).cullMode(VK_CULL_MODE_BACK_BIT).frontFace(VK_FRONT_FACE_COUNTER_CLOCKWISE)
 					.lineWidth(1.0F);
 			VkPipelineMultisampleStateCreateInfo multisample = VkPipelineMultisampleStateCreateInfo.calloc(stack).sType$Default()
@@ -656,7 +635,7 @@ public final class DistantPlain {
 			VkPipelineColorBlendStateCreateInfo colourBlend = VkPipelineColorBlendStateCreateInfo.calloc(stack).sType$Default()
 					.pAttachments(blend);
 			VkPipelineDynamicStateCreateInfo dynamic = VkPipelineDynamicStateCreateInfo.calloc(stack).sType$Default()
-					// VulkanMod Reforged's own dynamic states as well, see PackPipeline.
+
 					.pDynamicStates(stack.ints(VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR,
 							VK_DYNAMIC_STATE_DEPTH_BIAS, VK_DYNAMIC_STATE_LINE_WIDTH, VK_DYNAMIC_STATE_BLEND_CONSTANTS,
 							VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK, VK_DYNAMIC_STATE_STENCIL_WRITE_MASK,

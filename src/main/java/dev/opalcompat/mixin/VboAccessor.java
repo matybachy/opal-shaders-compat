@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** What a pack program needs to draw a {@code VBO} where it lies on the GPU. */
+
 @Mixin(value = VBO.class, remap = false)
 public interface VboAccessor {
 

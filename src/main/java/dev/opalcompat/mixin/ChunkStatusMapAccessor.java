@@ -5,7 +5,7 @@ import net.vulkanmod.render.chunk.ChunkStatusMap;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** The flags of each column, for {@code ChunkReadiness}. */
+
 @Mixin(value = ChunkStatusMap.class, remap = false)
 public interface ChunkStatusMapAccessor {
 

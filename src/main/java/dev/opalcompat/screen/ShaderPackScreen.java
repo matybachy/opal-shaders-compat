@@ -24,11 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Which pack is drawn. Off is a row like any other, and what it leaves is VulkanMod Reforged alone. What went
- * wrong with the last pack is written here in full, since a pack that failed draws nothing to look at. The field
- * at the top narrows the list by name.
- */
+
 public final class ShaderPackScreen extends Screen {
 
 	private static final int ROW = 24;
@@ -98,7 +94,7 @@ public final class ShaderPackScreen extends Screen {
 		refresh();
 	}
 
-	/** The state of the buttons, and the words under the list, for what is chosen and what is running. */
+
 	private void refresh() {
 		this.settings.active = !this.chosen.isEmpty();
 		this.apply.active = !this.chosen.equals(ShaderPacks.selectedName());
@@ -140,7 +136,7 @@ public final class ShaderPackScreen extends Screen {
 		openSettings(this.minecraft, this.chosen, this);
 	}
 
-	/** The settings of a pack, coming back to the screen that is showing now. */
+
 	void openSettings(Minecraft minecraft, String pack) {
 		openSettings(minecraft, pack, this.parent);
 	}
@@ -185,7 +181,7 @@ public final class ShaderPackScreen extends Screen {
 
 	@Override
 	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-		// A pack that fails does so a frame or more after Apply, while this is on screen.
+
 		refresh();
 		super.render(graphics, mouseX, mouseY, partialTick);
 		graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFFFF);
@@ -204,7 +200,7 @@ public final class ShaderPackScreen extends Screen {
 			super(minecraft, width, height, y, ROW);
 		}
 
-		/** Off first, then the packs whose names hold what the field says. */
+
 		void fill() {
 			clearEntries();
 			setScrollAmount(0.0);
@@ -231,7 +227,7 @@ public final class ShaderPackScreen extends Screen {
 			return (this.width + getRowWidth()) / 2 + 6;
 		}
 
-		/** The rows are tiles on the screen's own background, and say themselves which is chosen. */
+
 		@Override
 		protected void renderListBackground(GuiGraphics graphics) {
 		}

@@ -44,15 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 
-/**
- * A pack's own pages, {@code screen.*}, {@code sliders} and {@code profile.*} as {@link PackMenu} lays them out,
- * written to the same {@code shaderpacks/<pack>.txt} Iris reads. Cancel leaves, Apply writes and reloads, Done
- * does both. Left click steps forward, right click back, shift and a click returns a setting to the pack's value.
- * <p>
- * The field at the top searches every page at once, by a setting's name as the pack words it and by the name it has in
- * the pack's files. What matches is listed in one column with the page it is on; a page that matches can be opened
- * from there.
- */
+
 public final class PackSettingsScreen extends Screen {
 
 	private static final int ROW = 24;
@@ -62,7 +54,7 @@ public final class PackSettingsScreen extends Screen {
 	private static final int FOOTER = 50;
 	private static final int MOST_RESULTS = 300;
 
-	/** A setting, or with {@code option} null a page, and what a search reads of it. */
+
 	private record Found(MenuOption option, String page, String on, String words) {
 	}
 
@@ -94,7 +86,7 @@ public final class PackSettingsScreen extends Screen {
 		readIndex();
 	}
 
-	/** Every page that can be walked to from the first, and each setting on the first page that places it. */
+
 	private void readIndex() {
 		Deque<String> waiting = new ArrayDeque<>();
 		Set<String> pages = new HashSet<>();
@@ -120,13 +112,13 @@ public final class PackSettingsScreen extends Screen {
 		}
 	}
 
-	/** Without the section signs a pack colours its names with, in one case. */
+
 	private static String plain(String text) {
 		String stripped = text == null ? null : ChatFormatting.stripFormatting(text);
 		return stripped == null ? "" : stripped.toLowerCase(Locale.ROOT);
 	}
 
-	/** The pages down to this one, by their names. */
+
 	private String trail(String page) {
 		Deque<String> names = new ArrayDeque<>();
 		int steps = 0;
@@ -186,7 +178,7 @@ public final class PackSettingsScreen extends Screen {
 		setInitialFocus(this.search);
 	}
 
-	/** The page that is open, or what the search finds. */
+
 	private void fillList() {
 		this.live.clear();
 		this.list.empty();
@@ -206,7 +198,7 @@ public final class PackSettingsScreen extends Screen {
 		this.back.setMessage(searching() || this.walked.size() > 1 ? CommonComponents.GUI_BACK : CommonComponents.GUI_CANCEL);
 	}
 
-	/** Out of a search first, then up a page, then out of the screen. */
+
 	private void goBack() {
 		if (searching()) {
 			this.search.setValue("");
@@ -292,7 +284,7 @@ public final class PackSettingsScreen extends Screen {
 		goBack();
 	}
 
-	/** Pack text keeps its own section signs. */
+
 	private static MutableComponent pack(String text) {
 		return Component.literal(text);
 	}
@@ -301,7 +293,7 @@ public final class PackSettingsScreen extends Screen {
 		void refresh();
 	}
 
-	/** A setting's name and its value in one line, for the narrator. */
+
 	private Component label(MenuOption option, String value) {
 		return pack(this.lang.option(option.name())).append(": ").append(shown(option, value));
 	}
@@ -311,7 +303,7 @@ public final class PackSettingsScreen extends Screen {
 		return pack(this.lang.value(option.name(), value));
 	}
 
-	/** Yellow while what is shown is not what is drawn, the accent where it is not the pack's own value. */
+
 	private int valueColour(AbstractWidget widget, MenuOption option, String value) {
 		if (!widget.active) return Flat.TEXT_OFF;
 		if (this.values.modified(option.name())) return Flat.CHANGED;
@@ -339,7 +331,7 @@ public final class PackSettingsScreen extends Screen {
 		return widget;
 	}
 
-	/** A tile that steps with the left button and back with the right. */
+
 	private abstract class Cell extends AbstractButton implements Refreshed {
 		protected final String note;
 
@@ -457,7 +449,7 @@ public final class PackSettingsScreen extends Screen {
 			PackSettingsScreen.this.refresh();
 		}
 
-		/** The tile fills up to where the game's own slider would have its handle. */
+
 		@Override
 		public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 			var screen = PackSettingsScreen.this;
@@ -502,7 +494,7 @@ public final class PackSettingsScreen extends Screen {
 		}
 	}
 
-	/** Walks the pack's profiles from the most constrained; what the values amount to is read back from them. */
+
 	private final class ProfileCell extends Cell {
 		private Component profile = Component.empty();
 
@@ -555,7 +547,7 @@ public final class PackSettingsScreen extends Screen {
 			return (this.width + getRowWidth()) / 2 + 6;
 		}
 
-		/** The tiles stand on the screen's own background. */
+
 		@Override
 		protected void renderListBackground(GuiGraphics graphics) {
 		}
@@ -587,7 +579,7 @@ public final class PackSettingsScreen extends Screen {
 			if (!widgets.isEmpty()) addEntry(new Line(widgets, width));
 		}
 
-		/** What a search found, one to a row, each with the page it is on. */
+
 		void fill(List<Found> matching) {
 			int width = getRowWidth();
 			for (Iterator<Found> entries = matching.iterator(); entries.hasNext(); ) {
@@ -602,7 +594,7 @@ public final class PackSettingsScreen extends Screen {
 			}
 		}
 
-		/** One row of a page by position: a blank is a slot too, and a pack aligns its columns by them. */
+
 		final class Line extends ContainerObjectSelectionList.Entry<Line> {
 			private final List<AbstractWidget> slots;
 			private final List<AbstractWidget> widgets;

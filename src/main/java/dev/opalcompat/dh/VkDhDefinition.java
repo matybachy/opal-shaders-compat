@@ -33,16 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The one renderer of DH's that does anything here is the terrain. Its passes of colour (fog, ambient occlusion,
- * the fades, anti-aliasing) are a pack's own business once a pack draws the terrain; with no pack the terrain's program
- * works out the fog and the far fade itself, and ambient occlusion, anti-aliasing and the fade of the near chunks stay
- * undone. The rest of what DH draws, its clouds and beacons, stays undrawn: a pack's {@code dh_generic} has no road
- * here yet.
- * <p>
- * Depth runs forward in the volume GL would use, which is what DH's own frustum culling reads its matrix as. The
- * renderer builds its 0..1 row from the planes of that matrix.
- */
+
 final class VkDhDefinition extends AbstractDhRenderApiDefinition {
 
 	private static final IDhMetaRenderer META = new IDhMetaRenderer() {
@@ -64,8 +55,8 @@ final class VkDhDefinition extends AbstractDhRenderApiDefinition {
 	@Override public String getEngineName() { return "OpalCompat"; }
 	@Override public EDhApiDepthDirection getDepthDirection() { return EDhApiDepthDirection.FORWARD_Z; }
 	@Override public EDhApiDepthRange getDepthRange() { return EDhApiDepthRange.NEG_ONE_TO_POS_ONE; }
-	// Nothing runs on GL in this definition. In DH only its public API reads these, for mods that ask it what is drawing.
-	// DH's GL proxy would object to VULKAN, but nothing here ever creates one.
+
+
 	@Override public EDhApiRenderingApi getRenderApi() { return EDhApiRenderingApi.VULKAN; }
 	@Override public EDhApiRenderingEngine getRenderingEngine() { return EDhApiRenderingEngine.BLAZE_3D; }
 	@Override public boolean isNativeRenderer() { return false; }
@@ -87,7 +78,7 @@ final class VkDhDefinition extends AbstractDhRenderApiDefinition {
 
 	private static void drawTerrain(RenderParams params, boolean opaque, SortedArraySet<LodBufferContainer> containers,
 			IProfilerWrapper profiler) {
-		// What setClipPlanes wrote for a forward matrix: (f + n) / (n - f) and 2fn / (n - f).
+
 		float m22 = params.dhProjectionMatrix.m22, m23 = params.dhProjectionMatrix.m23;
 		float near = m23 / (m22 - 1.0F), far = m23 / (m22 + 1.0F);
 		int blocks = Config.Client.Advanced.Graphics.Quality.lodChunkRenderDistanceRadius.get() * 16;
@@ -103,9 +94,8 @@ final class VkDhDefinition extends AbstractDhRenderApiDefinition {
 		var camera = params.exactCameraPosition;
 		for (int i = 0; i < count; i++) {
 			LodBufferContainer container = containers.get(i);
-			// DH's quad tree closes a section from its own thread, and that only sets this flag: the buffers stay
-			// until its close task runs on this thread, ahead of the next list. Skipping it here left a hole for a
-			// frame, its replacement not being in this list yet. A container reaches the list only once uploaded.
+
+
 			if (!container.buffersUploaded) notUploaded++;
 			IVertexBufferWrapper[] wrappers = opaque ? container.vboOpaqueWrappers : container.vboTransparentWrappers;
 			if (wrappers.length == 0) continue;

@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The level's matrices, and the start of the pack's frame. */
+
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin {
 
@@ -34,8 +34,8 @@ public abstract class LevelRendererMixin {
 	private void opalcompat$beforeSky(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera,
 			GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix,
 			CallbackInfo ci) {
-		// The game has just set the shader the sky's dome is drawn with, renderSky takes it from RenderSystem, and the pack's
-		// shadow pass runs here. Its last render type would stay behind: the glint, with an enchanted item in the player's hand.
+
+
 		ShaderInstance sky = RenderSystem.getShader();
 		PackRenderer.beforeSky(camera);
 		RenderSystem.setShader(() -> sky);
@@ -74,7 +74,7 @@ public abstract class LevelRendererMixin {
 		}
 	}
 
-	/** Both branches of the translucent stage ask for the render type; it takes the first only. */
+
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/renderer/RenderType;translucent()Lnet/minecraft/client/renderer/RenderType;"))
 	private void opalcompat$solidHand(DeltaTracker tick, boolean outline, Camera camera, GameRenderer game,

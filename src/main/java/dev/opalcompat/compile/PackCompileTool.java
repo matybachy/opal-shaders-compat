@@ -11,10 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * Out-of-game check: {@code ./gradlew checkPacks [-Ppacks=a,b]}. Translates and compiles every program
- * of the packs in {@code run/shaderpacks} and exits non-zero if any unit fails.
- */
+
 public final class PackCompileTool {
 
 	public static void main(String[] args) throws Exception {
@@ -22,7 +19,7 @@ public final class PackCompileTool {
 		Path dump = gameDir.resolve("opalcompat-debug").resolve("compile");
 		Vitrail.initClient(new ToolPlatform(gameDir));
 		EngineDefines.machine(EngineDefines.Environment.of(GameVersion.MC_VERSION));
-		// -PdhVariant=true: every program as it reads with the far terrain there, DISTANT_HORIZONS defined.
+
 		if (Boolean.getBoolean("opalcompat.dhVariant")) EngineDefines.machine(PackCompileCheck.withDistant(EngineDefines.machine()));
 
 		List<Path> packs = new ArrayList<>();

@@ -7,11 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/**
- * The device features shader packs use, turned on where the GPU has them. VulkanMod Reforged asks for
- * what it needs itself and none of these: per-attachment blending, geometry stages, and stores and
- * image formats for images and buffers a pack writes.
- */
+
 @Mixin(value = DeviceManager.class, remap = false)
 public abstract class DeviceManagerMixin {
 

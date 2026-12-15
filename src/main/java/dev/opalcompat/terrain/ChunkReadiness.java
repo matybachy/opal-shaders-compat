@@ -16,23 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/**
- * When a chunk section may be built: vanilla's rule where VulkanMod Reforged's own would leave it unbuilt.
- * <p>
- * VulkanMod Reforged builds a section only once {@code ChunkStatusMap.chunkRenderReady} says its column and all eight around it
- * have their blocks ({@code DATA_READY}, from {@code ClientLevel.onChunkLoaded}) and their light ({@code LIGHT_READY}, from
- * {@code ClientPacketListener.applyLightData}). Otherwise {@code RenderSection.createCompileTask} returns null and the section
- * stays unbuilt, however often it is marked dirty: its blocks are in the level, Jade names them and their outline is drawn, and
- * nothing is drawn of them, with a shader pack or without one. The user's logs show both halves of it around the place they join
- * a server: 21 sections ready every frame and none built ({@code rQ 21}, {@code prep 64x}, {@code build 0x}, 2026-11-11 17:46),
- * and a column whose neighbours were all loaded while three of the nine never got their light (17:55).
- * <p>
- * Vanilla does not wait for either: {@code SectionRenderDispatcher.RenderSection.hasAllNeighbors} asks only that the chunks on the
- * four sides exist, and a light update marks the sections dirty again ({@code ClientPacketListener.readSectionList}). So where
- * VulkanMod Reforged says no and vanilla would say yes, the section is built, at once where the column has its light, and
- * otherwise once the game has no light left to apply or five seconds have gone by, so that a section that is about to get its
- * light is not built twice. Off with {@code chunkFlow=false}, as the rest of {@link ChunkFlow}.
- */
+
 public final class ChunkReadiness {
 
 	private static final long LIGHT_WAIT_NANOS = TimeUnit.SECONDS.toNanos(5);
@@ -45,17 +29,13 @@ public final class ChunkReadiness {
 	private ChunkReadiness() {
 	}
 
-	/**
-	 * Render thread, from {@code RenderSection.createCompileTask}, for every section about to be built.
-	 *
-	 * @param vulkanMod what VulkanMod Reforged's map said
-	 */
+
 	public static boolean ready(int chunkX, int chunkZ, boolean vulkanMod) {
 		if (vulkanMod || !ChunkFlow.ENABLED) return vulkanMod;
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) return false;
 		ClientChunkCache chunks = level.getChunkSource();
-		// Vanilla's rule. Short of it is the edge of the loaded area, where the chunks are still to come.
+
 		if (!has(chunks, chunkX, chunkZ) || !has(chunks, chunkX - 1, chunkZ) || !has(chunks, chunkX + 1, chunkZ)
 				|| !has(chunks, chunkX, chunkZ - 1) || !has(chunks, chunkX, chunkZ + 1)) {
 			return false;
@@ -66,7 +46,7 @@ public final class ChunkReadiness {
 		if (!lit && !level.isLightUpdateQueueEmpty()) {
 			if (!WAITING.containsKey(column)) WAITING.put(column, now);
 			if (now - WAITING.get(column) < LIGHT_WAIT_NANOS) {
-				// Asked again next frame, whether or not the player moves.
+
 				WorldRenderer renderer = WorldRenderer.getInstance();
 				if (renderer != null) renderer.scheduleGraphUpdate();
 				return false;
@@ -84,7 +64,7 @@ public final class ChunkReadiness {
 		return true;
 	}
 
-	/** Sections built that VulkanMod Reforged held back, since the start. */
+
 	public static long built() {
 		return built;
 	}
@@ -100,7 +80,7 @@ public final class ChunkReadiness {
 		return Integer.toBinaryString(value) + " of " + Integer.toBinaryString(ChunkStatusMap.ALL_FLAGS);
 	}
 
-	/** Which of the nine columns the game has not got, and which it has without light. */
+
 	private static String around(ClientLevel level, ClientChunkCache chunks, int chunkX, int chunkZ) {
 		List<String> missing = new ArrayList<>();
 		List<String> unlit = new ArrayList<>();

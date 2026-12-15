@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """Checks the built jar and copies it to release/: scripts/release.py "what it was tested with"
 
 Run after ./gradlew build, on a committed tree: the name carries the commit. Older files in release/ stay. Fails without copying
@@ -16,7 +16,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# What runs with no VulkanMod in the game: the entry point and the part of the compat package OpenGL uses.
+
 NO_VULKAN = ["dev/opalcompat/OpalCompat.class", "dev/opalcompat/compat/Compat.class", "dev/opalcompat/compat/Mods.class",
              "dev/opalcompat/compat/CustomImageUnits.class", "dev/opalcompat/compat/mixin/CompatMixinPlugin.class",
              "dev/opalcompat/compat/mixin/OpalImagesMixin.class", "dev/opalcompat/compat/mixin/OpalImageMixin.class",
