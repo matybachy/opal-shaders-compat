@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a problem with the mod
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version
+    validations:
+      required: true
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft / loader version
+      placeholder: 1.21.1 / NeoForge 21.1.x
+    validations:
+      required: true
+  - type: input
+    id: vulkanmod-version
+    attributes:
+      label: VulkanMod version (if applicable)
+      placeholder: 0.3.5-ALPHA+1.21.1
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver
+      placeholder: RTX 5060 Ti, driver ...
+    validations:
+      required: true
+  - type: input
+    id: shader-pack
+    attributes:
+      label: Shader pack (if applicable)
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / crash report
+      description: Paste the relevant part of latest.log or attach the crash report.
